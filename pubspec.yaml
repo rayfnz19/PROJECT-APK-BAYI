@@ -1,0 +1,83 @@
+name: baby_translator_flutter
+description: "Baby Translator - Flutter + Supabase (offline-first)"
+publish_to: 'none'
+version: 1.1.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # State management
+  flutter_riverpod: ^2.5.1
+
+  # Routing (perlu buat route /analysis/:jobId yang resumable & deep-linkable)
+  go_router: ^14.2.0
+
+  # Backend
+  supabase_flutter: ^2.5.6
+
+  # Local cache (offline-first)
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
+  path_provider: ^2.1.3
+
+  # Connectivity check (online/offline switch)
+  connectivity_plus: ^6.0.3
+
+  # Audio
+  audioplayers: ^6.0.0
+  record: ^7.1.1
+  permission_handler: ^11.3.1
+  file_picker: ^10.3.10
+
+  # HTTP (dipakai buat ambil bytes hasil rekaman di web / blob URL)
+  http: ^1.2.2
+
+  # Format tanggal (umur anak, reminder, dll)
+  intl: ^0.19.0
+
+  # Image caching (for image dari supabase storage)
+  cached_network_image: ^3.3.1
+
+  cupertino_icons: ^1.0.8
+
+  # Typography (Fraunces for display headings, Plus Jakarta Sans for body/UI)
+  google_fonts: ^6.2.1
+
+  # Monetization - AI Credits (consumables) via RevenueCat.
+  # Mobile-only (iOS/Android); see RevenueCatService for the web caveat.
+  purchases_flutter: ^8.4.0
+
+  # HTML viewer - renders `content_html` fetched from the `legal_documents`
+  # Supabase table (Terms of Use / Privacy Policy). See
+  # lib/screens/legal/legal_document_screen.dart.
+  flutter_html: ^3.0.0-beta.2
+  change_app_package_name: ^1.5.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  flutter_launcher_icons: ^0.14.1
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
+    - assets/audio/
+
+# Config buat generate app icon (Android/iOS/web) dari assets/images/icon.png
+# Jalankan: dart run flutter_launcher_icons
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/images/icon.png"
+  web:
+    generate: true
+    image_path: "assets/images/icon.png"
+    background_color: "#00DBFF"
+    theme_color: "#138BCF"
+
