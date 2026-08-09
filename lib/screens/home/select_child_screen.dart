@@ -20,7 +20,6 @@ class _SelectChildScreenState extends State<SelectChildScreen> {
     _childrenFuture = _fetchChildren();
   }
 
-  // Fungsi untuk mengambil data anak khusus milik user yang sedang login
   Future<List<Map<String, dynamic>>> _fetchChildren() async {
     final user = supabase.auth.currentUser;
     if (user == null) return [];
@@ -28,12 +27,11 @@ class _SelectChildScreenState extends State<SelectChildScreen> {
     final response = await supabase
         .from('children')
         .select()
-        .eq('parent_id', user.id); // Filter data berdasarkan user login
+        .eq('parent_id', user.id);
         
     return List<Map<String, dynamic>>.from(response);
   }
 
-  // Fungsi untuk memperbarui ulang data (refresh list)
   void _refreshChildren() {
     setState(() {
       _childrenFuture = _fetchChildren();
@@ -43,42 +41,147 @@ class _SelectChildScreenState extends State<SelectChildScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Pilih Anak')),
+      backgroundColor: Colors.grey[50],
+      appBar: AppBar(
+        title: const Text(
+          'Pilih Anak',
+          style: TextStyle(color: Colors.purple, fontWeight: FontWeight.bold),
+        ),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        centerTitle: true,
+      ),
       body: FutureBuilder<List<Map<String, dynamic>>>(
         future: _childrenFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
+            return const Center(child: CircularProgressIndicator(color: Colors.purple));
           }
           if (snapshot.hasError) {
-            return Center(child: Text('Error: ${snapshot.error}'));
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Text('Terjadi kesalahan: ${snapshot.error}', textAlign: TextAlign.center),
+              ),
+            );
           }
 
           final children = snapshot.data ?? [];
 
           if (children.isEmpty) {
-            return const Center(
-              child: Text('Belum ada data anak. Silakan klik tombol + di bawah.'),
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24.0),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(24),
+                      decoration: BoxDecoration(
+                        color: Colors.purple.withOpacity(0.1),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.child_care_rounded,
+                        size: 64,
+                        color: Colors.purple,
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    const Text(
+                      'Belum Ada Data Anak',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black87,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Silakan tambahkan data anak terlebih dahulu untuk mulai memantau tumbuh kembangnya.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: Colors.grey,
+                        height: 1.4,
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    ElevatedButton.icon(
+                      onPressed: () async {
+                        final result = await Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => const AddChildScreen()),
+                        );
+                        if (result == true) {
+                          _refreshChildren();
+                        }
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.purple,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        elevation: 2,
+                      ),
+                      icon: const Icon(Icons.add),
+                      label: const Text(
+                        'Tambah Data Anak',
+                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             );
           }
 
-          // Tampilkan daftar anak dalam bentuk list
           return ListView.builder(
+            padding: const EdgeInsets.all(16),
             itemCount: children.length,
             itemBuilder: (context, index) {
               final child = children[index];
-              final childId = child['id']; // UUID asli dari database
+              final childId = child['id'];
               final childName = child['name'] ?? 'Tanpa Nama';
 
-              return Card(
-                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              return Container(
+                margin: const EdgeInsets.only(bottom: 12),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.grey.withOpacity(0.06),
+                      blurRadius: 8,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
+                ),
                 child: ListTile(
-                  leading: const CircleAvatar(child: Icon(Icons.child_care)),
-                  title: Text(childName, style: const TextStyle(fontWeight: FontWeight.bold)),
-                  subtitle: Text('ID: $childId'),
-                  trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  leading: CircleAvatar(
+                    backgroundColor: Colors.purple.withOpacity(0.1),
+                    child: const Icon(Icons.child_care, color: Colors.purple),
+                  ),
+                  title: Text(
+                    childName,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                      color: Colors.black87,
+                    ),
+                  ),
+                  subtitle: Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(
+                      'Ketuk untuk melihat tracker',
+                      style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                    ),
+                  ),
+                  trailing: const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.purple),
                   onTap: () {
-                    // Ketika anak diklik, kirim UUID-nya ke TrackerScreen secara dinamis!
                     Navigator.push(
                       context,
                       MaterialPageRoute(
@@ -91,21 +194,6 @@ class _SelectChildScreenState extends State<SelectChildScreen> {
             },
           );
         },
-      ),
-      
-      floatingActionButton: FloatingActionButton(
-        onPressed: () async {
-          final result = await Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => const AddChildScreen()),
-          );
-
-          // Jika berhasil menyimpan dari AddChildScreen, refresh list anak
-          if (result == true) {
-            _refreshChildren();
-          }
-        },
-        child: const Icon(Icons.add),
       ),
     );
   }

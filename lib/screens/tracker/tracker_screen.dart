@@ -3,6 +3,9 @@ import 'feeding_screen.dart';
 import 'diaper_screen.dart';
 import 'sleep_screen.dart';
 import 'growth_screen.dart';
+import 'breastfeeding_screen.dart';
+import 'medication_screen.dart';
+import 'history_screen.dart';
 
 class TrackerScreen extends StatelessWidget {
   final String childId;
@@ -12,7 +15,24 @@ class TrackerScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Baby Tracker')),
+      appBar: AppBar(
+        title: const Text('Baby Tracker'),
+        actions: [
+          // Tombol History di AppBar
+          IconButton(
+            icon: const Icon(Icons.history_rounded),
+            tooltip: 'History',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => HistoryScreen(childId: childId),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
       body: GridView.count(
         crossAxisCount: 2,
         padding: const EdgeInsets.all(16),
@@ -26,6 +46,24 @@ class TrackerScreen extends StatelessWidget {
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => FeedingScreen(childId: childId)),
+            ),
+          ),
+          _TrackerCard(
+            title: 'Breastfeeding',
+            icon: Icons.child_care,
+            color: const Color(0xFF9C27B0),
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => BreastfeedingScreen(childId: childId)),
+            ),
+          ),
+          _TrackerCard(
+            title: 'Medication',
+            icon: Icons.medical_services,
+            color: Colors.teal,
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => MedicationScreen(childId: childId)),
             ),
           ),
           _TrackerCard(
@@ -74,7 +112,7 @@ class _TrackerCard extends StatelessWidget {
     required this.onTap,
   });
 
-  @override
+ @override
   Widget build(BuildContext context) {
     return Card(
       elevation: 2,
@@ -82,20 +120,28 @@ class _TrackerCard extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(16),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            CircleAvatar(
-              radius: 30,
-              backgroundColor: color.withOpacity(0.2),
-              child: Icon(icon, size: 30, color: color),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              title,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-            ),
-          ],
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 4.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              CircleAvatar(
+                radius: 26, // Disesuaikan sedikit dari 30 agar lebih hemat ruang vertikal
+                backgroundColor: color.withOpacity(0.2),
+                child: Icon(icon, size: 26, color: color),
+              ),
+              const SizedBox(height: 8), // Mengurangi jarak dari 12 ke 8
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                style: const TextStyle(
+                  fontSize: 14, // Disesuaikan dari 16 ke 14 agar teks panjang muat
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

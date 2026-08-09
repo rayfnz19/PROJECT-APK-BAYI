@@ -85,7 +85,9 @@ class _SleepScreenState extends State<SleepScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Sleep entry saved successfully! 🐝')),
       );
-      Navigator.pop(context);
+      
+      // PERUBAHAN UTAMA: Mengirim nilai 'true' saat kembali agar halaman history merefresh data
+      Navigator.pop(context, true); 
     } catch (e) {
       if (!mounted) return;
       debugPrint('DETAIL ERROR SUPABASE: $e');

@@ -4,6 +4,9 @@ import '../feeding/feeding_screen.dart';
 import '../diaper/diaper_screen.dart';
 import '../sleep/sleep_screen.dart';
 import '../growth/growth_screen.dart';
+import '../breastfeeding/breastfeeding_screen.dart';
+import '../medication/medication_screen.dart';
+import '../../providers/history_provider.dart';
 
 class DashboardScreen extends ConsumerWidget {
   final String childId;
@@ -34,7 +37,7 @@ class DashboardScreen extends ConsumerWidget {
               title: 'Feeding (Makan)',
               icon: Icons.restaurant,
               color: Colors.orange,
-              onTap: () {
+              onTap: () async {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
@@ -49,7 +52,7 @@ class DashboardScreen extends ConsumerWidget {
               title: 'Diaper (Popok)',
               icon: Icons.baby_changing_station,
               color: Colors.blue,
-              onTap: () {
+              onTap: () async {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
@@ -64,13 +67,18 @@ class DashboardScreen extends ConsumerWidget {
               title: 'Sleep (Tidur)',
               icon: Icons.bedtime,
               color: Colors.indigo,
-              onTap: () {
-                Navigator.push(
+              onTap: () async {
+                final result = await Navigator.push(
                   context,
                   MaterialPageRoute(
                     builder: (context) => SleepScreen(childId: childId),
                   ),
                 );
+
+                // Jika data tidur berhasil disimpan, refresh history otomatis
+                if (result == true) {
+                  ref.invalidate(babyHistoryProvider(childId));
+                }
               },
             ),
             // Menu Growth
@@ -79,7 +87,7 @@ class DashboardScreen extends ConsumerWidget {
               title: 'Growth (Pertumbuhan)',
               icon: Icons.monitor_weight,
               color: Colors.green,
-              onTap: () {
+              onTap: () async {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
@@ -99,13 +107,15 @@ class DashboardScreen extends ConsumerWidget {
     required String title,
     required IconData icon,
     required Color color,
-    required VoidCallback onTap,
+    required Future<void> Function() onTap,
   }) {
     return Card(
       elevation: 4,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: InkWell(
-        onTap: onTap,
+        onTap: () async {
+          await onTap();
+        },
         borderRadius: BorderRadius.circular(16),
         child: Padding(
           padding: const EdgeInsets.all(16.0),
