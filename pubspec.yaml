@@ -48,14 +48,14 @@ dependencies:
   google_fonts: ^6.2.1
 
   # Monetization - AI Credits (consumables) via RevenueCat.
-  # Mobile-only (iOS/Android); see RevenueCatService for the web caveat.
   purchases_flutter: ^8.4.0
 
   # HTML viewer - renders `content_html` fetched from the `legal_documents`
-  # Supabase table (Terms of Use / Privacy Policy). See
-  # lib/screens/legal/legal_document_screen.dart.
   flutter_html: ^3.0.0-beta.2
   change_app_package_name: ^1.5.0
+
+  # Charts - untuk grafik pertumbuhan anak di tab Growth
+  fl_chart: ^0.68.0
 
 dev_dependencies:
   flutter_test:
@@ -67,10 +67,8 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/
-    - assets/audio/
-
+    
 # Config buat generate app icon (Android/iOS/web) dari assets/images/icon.png
-# Jalankan: dart run flutter_launcher_icons
 flutter_launcher_icons:
   android: true
   ios: true
@@ -80,4 +78,3 @@ flutter_launcher_icons:
     image_path: "assets/images/icon.png"
     background_color: "#00DBFF"
     theme_color: "#138BCF"
-

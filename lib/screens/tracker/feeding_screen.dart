@@ -14,6 +14,7 @@ class _FeedingScreenState extends State<FeedingScreen> {
   String _selectedFoodType = 'Formula';
   DateTime _selectedDateTime = DateTime.now();
   final TextEditingController _notesController = TextEditingController();
+  final TextEditingController _customAmountController = TextEditingController();
   bool _isLoading = false;
 
   final List<String> _amounts = [
@@ -100,7 +101,10 @@ class _FeedingScreenState extends State<FeedingScreen> {
     final period = hour >= 12 ? 'PM' : 'AM';
     final formattedHour = hour > 12 ? hour - 12 : (hour == 0 ? 12 : hour);
     return '$formattedHour:$minute $period';
-  }  Widget build(BuildContext context) {
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.grey[50],
       appBar: AppBar(
@@ -154,9 +158,9 @@ class _FeedingScreenState extends State<FeedingScreen> {
               spacing: 8,
               runSpacing: 8,
               children: _amounts.map((amount) {
-                final isSelected = _selectedAmount == amount;
+                final isSelected = _selectedAmount == amount || (amount == 'Custom' && !_amounts.contains(_selectedAmount) && _selectedAmount != 'Custom');
                 return ChoiceChip(
-                  label: Text(amount),
+                  label: Text(amount == 'Custom' && !_amounts.contains(_selectedAmount) && _selectedAmount != 'Custom' ? _selectedAmount : amount),
                   selected: isSelected,
                   selectedColor: Colors.pink[100],
                   backgroundColor: Colors.white,
@@ -170,10 +174,49 @@ class _FeedingScreenState extends State<FeedingScreen> {
                       color: isSelected ? Colors.pink.shade200 : Colors.grey.shade300,
                     ),
                   ),
-                  onSelected: (selected) {
-                    setState(() {
-                      _selectedAmount = amount;
-                    });
+                  onSelected: (selected) async {
+                    if (!selected) return;
+
+                    if (amount == 'Custom') {
+                      _customAmountController.clear();
+                      final String? customValue = await showDialog<String>(
+                        context: context,
+                        builder: (context) {
+                          return AlertDialog(
+                            title: const Text('Custom Amount'),
+                            content: TextField(
+                              controller: _customAmountController,
+                              keyboardType: TextInputType.number,
+                              decoration: const InputDecoration(
+                                hintText: 'Masukkan jumlah (cth: 135)',
+                                suffixText: 'ml',
+                              ),
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(context),
+                                child: const Text('Batal'),
+                              ),
+                              ElevatedButton(
+                                style: ElevatedButton.styleFrom(backgroundColor: Colors.pinkAccent),
+                                onPressed: () => Navigator.pop(context, _customAmountController.text.trim()),
+                                child: const Text('Simpan', style: TextStyle(color: Colors.white)),
+                              ),
+                            ],
+                          );
+                        },
+                      );
+
+                      if (customValue != null && customValue.isNotEmpty) {
+                        setState(() {
+                          _selectedAmount = '$customValue ml';
+                        });
+                      }
+                    } else {
+                      setState(() {
+                        _selectedAmount = amount;
+                      });
+                    }
                   },
                 );
               }).toList(),

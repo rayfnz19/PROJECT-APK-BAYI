@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../providers/timeline_provider.dart'; // Pastikan file ini berisi model TimelineFilterParams
 import 'feeding_screen.dart';
 import 'diaper_screen.dart';
 import 'sleep_screen.dart';
@@ -7,18 +9,24 @@ import 'breastfeeding_screen.dart';
 import 'medication_screen.dart';
 import 'history_screen.dart';
 
-class TrackerScreen extends StatelessWidget {
+class TrackerScreen extends ConsumerWidget {
   final String childId;
 
   const TrackerScreen({super.key, required this.childId});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Fungsi pembantu untuk memanggil invalidate dengan format yang benar
+    void refreshTimeline() {
+      ref.invalidate(timelineProvider(TimelineFilterParams(
+        childId: childId,
+        filterType: 'Today', // Sesuaikan dengan nilai default filter yang biasa digunakan
+      )));
+    }
     return Scaffold(
       appBar: AppBar(
         title: const Text('Baby Tracker'),
         actions: [
-          // Tombol History di AppBar
           IconButton(
             icon: const Icon(Icons.history_rounded),
             tooltip: 'History',
@@ -41,57 +49,75 @@ class TrackerScreen extends StatelessWidget {
         children: [
           _TrackerCard(
             title: 'Feeding',
-            icon: Icons.local_drink_rounded, // Botol Susu
+            icon: Icons.local_drink_rounded,
             color: Colors.orange,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => FeedingScreen(childId: childId)),
-            ),
+            onTap: () async {
+              await Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => FeedingScreen(childId: childId)),
+              );
+              refreshTimeline();
+            },
           ),
           _TrackerCard(
             title: 'Breastfeeding',
             icon: Icons.child_care,
             color: const Color(0xFF9C27B0),
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => BreastfeedingScreen(childId: childId)),
-            ),
+            onTap: () async {
+              await Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => BreastfeedingScreen(childId: childId)),
+              );
+              refreshTimeline();
+            },
           ),
           _TrackerCard(
             title: 'Medication',
             icon: Icons.medical_services,
             color: Colors.teal,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => MedicationScreen(childId: childId)),
-            ),
+            onTap: () async {
+              await Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => MedicationScreen(childId: childId)),
+              );
+              refreshTimeline();
+            },
           ),
           _TrackerCard(
             title: 'Diaper',
-            icon: Icons.baby_changing_station, // Popok
+            icon: Icons.baby_changing_station,
             color: Colors.amber,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => DiaperScreen(childId: childId)),
-            ),
+            onTap: () async {
+              await Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => DiaperScreen(childId: childId)),
+              );
+              refreshTimeline();
+            },
           ),
           _TrackerCard(
             title: 'Sleep',
-            icon: Icons.nightlight_round, // Bulan Sabit
+            icon: Icons.nightlight_round,
             color: Colors.purple,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => SleepScreen(childId: childId)),
-            ),
+            onTap: () async {
+              await Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => SleepScreen(childId: childId)),
+              );
+              refreshTimeline();
+            },
           ),
           _TrackerCard(
             title: 'Growth',
-            icon: Icons.height, // Pengukuran / Pertumbuhan
+            icon: Icons.height,
             color: Colors.green,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => GrowthScreen(childId: childId)),
-            ),
+            onTap: () async {
+              await Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => GrowthScreen(childId: childId)),
+              );
+              refreshTimeline();
+            },
           ),
         ],
       ),
@@ -99,6 +125,7 @@ class TrackerScreen extends StatelessWidget {
   }
 }
 
+// _TrackerCard tetap sama seperti kode Anda sebelumnya
 class _TrackerCard extends StatelessWidget {
   final String title;
   final IconData icon;
@@ -112,7 +139,7 @@ class _TrackerCard extends StatelessWidget {
     required this.onTap,
   });
 
- @override
+  @override
   Widget build(BuildContext context) {
     return Card(
       elevation: 2,
@@ -126,17 +153,17 @@ class _TrackerCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               CircleAvatar(
-                radius: 26, // Disesuaikan sedikit dari 30 agar lebih hemat ruang vertikal
+                radius: 26,
                 backgroundColor: color.withOpacity(0.2),
                 child: Icon(icon, size: 26, color: color),
               ),
-              const SizedBox(height: 8), // Mengurangi jarak dari 12 ke 8
+              const SizedBox(height: 8),
               Text(
                 title,
                 textAlign: TextAlign.center,
                 maxLines: 2,
                 style: const TextStyle(
-                  fontSize: 14, // Disesuaikan dari 16 ke 14 agar teks panjang muat
+                  fontSize: 14,
                   fontWeight: FontWeight.bold,
                 ),
               ),

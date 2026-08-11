@@ -9,20 +9,11 @@ import 'core/router.dart';
 import 'services/hive_service.dart';
 import 'services/onboarding_sync.dart';
 
-
 Future<void> main() async {
-  // Everything below - including WidgetsFlutterBinding.ensureInitialized()
-  // - must run inside the SAME zone as runApp(). Previously
-  // ensureInitialized() ran in the root zone while runApp() ran inside
-  // runZonedGuarded()'s child zone, which triggered Flutter's "Zone
-  // mismatch" assertion at startup.
   await runZonedGuarded(() async {
     WidgetsFlutterBinding.ensureInitialized();
 
-    // Show build-time errors as a visible red screen with the message,
-    // even in profile/release-ish conditions, instead of a blank white
-    // screen with nothing in the logs. Debug-only so real users on
-    // release builds still get a plain fallback UI, not a stack trace.
+    // Show build-time errors as a visible red screen with the message
     ErrorWidget.builder = (FlutterErrorDetails details) {
       debugPrint('UI build error: ${details.exceptionAsString()}');
       if (!kDebugMode) {
@@ -46,8 +37,6 @@ Future<void> main() async {
     };
 
     // Catch anything that slips past Flutter's own error handling
-    // (async errors outside of build, e.g. an unawaited/uncaught
-    // Future rejection) so it lands in the log instead of vanishing.
     FlutterError.onError = (FlutterErrorDetails details) {
       FlutterError.presentError(details);
       debugPrint('FlutterError: ${details.exceptionAsString()}');
@@ -59,20 +48,19 @@ Future<void> main() async {
 
     await HiveService.init();
 
+    // Inisialisasi Supabase menggunakan AppConfig yang sudah ada di import Anda
     await Supabase.initialize(
       url: AppConfig.supabaseUrl,
       anonKey: AppConfig.supabaseAnonKey,
     );
 
-    // Self-heal the local onboarding flag if there's already a
-    // persisted session from a previous app run (see syncOnboardingFlagFromServer) -
-    // the equivalent check for a fresh manual login lives in
-    // LoginScreen._submit.
+    // Self-heal the local onboarding flag if there's already a persisted session
     final currentUser = Supabase.instance.client.auth.currentUser;
     if (currentUser != null) {
       await syncOnboardingFlagFromServer(currentUser.id);
     }
 
+    // Jalankan aplikasi utama
     runApp(const ProviderScope(child: BabyTranslatorApp()));
   }, (error, stack) {
     debugPrint('Uncaught zone error: $error\n$stack');
@@ -88,6 +76,8 @@ class BabyTranslatorApp extends StatelessWidget {
       title: 'Baby Translator',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
+      darkTheme: AppTheme.light, // Memaksa tema gelap menjadi sama dengan tema terang
+      themeMode: ThemeMode.light, // Mengunci mode aplikasi agar selalu Light Mode
       routerConfig: appRouter,
     );
   }

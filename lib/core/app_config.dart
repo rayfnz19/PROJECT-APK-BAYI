@@ -4,12 +4,15 @@ class AppConfig {
   AppConfig._();
 
   static const String supabaseUrl = 'https://yfhenzfsznwcrmhkzcwb.supabase.co';
-static const String supabaseAnonKey = 'sb_publishable_hUuUX5UsW8hsEt8KVpHuBw__GdJWP6Q';
+  static const String supabaseAnonKey = 'sb_publishable_hUuUX5UsW8hsEt8KVpHuBw__GdJWP6Q';
   // Table names
   static const String tableProfiles = 'profiles';
   static const String tableChildren = 'children';
   static const String tableReminders = 'reminders';
   static const String tableAnalysisJobs = 'analysis_jobs';
+  
+  // ---> TAMBAHAN: Tabel untuk fitur Growth (Pertumbuhan Anak) <---
+  static const String tableGrowth = 'growths';
 
   // Storage bucket for recorded/uploaded audio
   static const String bucketCryAudio = 'cry-audio';

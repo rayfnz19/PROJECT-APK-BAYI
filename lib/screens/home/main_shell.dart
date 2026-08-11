@@ -8,6 +8,8 @@ import '../profile/profile_screen.dart';
 import '../../providers/auth_providers.dart';
 import '../../services/revenuecat_service.dart';
 import '../../widgets/responsive_center.dart';
+import '../growth/growth_development_screen.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class MainShell extends ConsumerStatefulWidget {
   const MainShell({super.key});
@@ -18,13 +20,8 @@ class MainShell extends ConsumerStatefulWidget {
 
 class _MainShellState extends ConsumerState<MainShell> {
   int _index = 0;
-
-  final List<Widget> _tabs = [
-    const HomeScreen(),
-    const TranslatorHubScreen(),
-    const SelectChildScreen(),
-    const ProfileScreen(),
-  ];
+  String? _activeChildId;
+  bool _isLoadingChild = true;
 
   @override
   void initState() {
@@ -36,17 +33,64 @@ class _MainShellState extends ConsumerState<MainShell> {
     if (user != null) {
       RevenueCatService.init(supabaseUserId: user.id);
     }
+    _fetchActiveChild();
+  }
+
+  // Mengambil ID anak secara dinamis berdasarkan user yang sedang login
+  Future<void> _fetchActiveChild() async {
+    try {
+      final user = Supabase.instance.client.auth.currentUser;
+      if (user != null) {
+        final response = await Supabase.instance.client
+            .from('children')
+            .select('id')
+            .eq('parent_id', user.id)
+            .limit(1);
+
+        if (response != null && (response as List).isNotEmpty) {
+          setState(() {
+            _activeChildId = response[0]['id'].toString();
+            _isLoadingChild = false;
+          });
+          return;
+        }
+      }
+    } catch (e) {
+      debugPrint('Error fetching active child: $e');
+    }
+
+    setState(() {
+      _isLoadingChild = false;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
+    // Tampilkan loading sebentar saat mengambil UUID anak aktif dari database
+    if (_isLoadingChild) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    final childIdToUse = _activeChildId ?? '';
+
+    // Daftar tab menggunakan variabel dinamis agar tidak error UUID lagi
+    final List<Widget> tabs = [
+      const HomeScreen(),
+      const TranslatorHubScreen(),
+      const SelectChildScreen(),
+      GrowthDevelopmentScreen(childId: childIdToUse),
+      const ProfileScreen(),
+    ];
+
     return Scaffold(
       // None of the 4 tabs have a text field directly on them, so this
       // shouldn't ever need to resize for a keyboard - explicitly opting
       // out guards against a stray leftover focus/inset (e.g. from web
       // autofill) squashing the body and pushing the nav bar up.
       resizeToAvoidBottomInset: false,
-      body: IndexedStack(index: _index, children: _tabs),
+      body: IndexedStack(index: _index, children: tabs),
       // Styling (colors, indicator, label/icon states) comes from
       // NavigationBarThemeData in AppTheme, so this stays declarative.
       //
@@ -77,6 +121,10 @@ class _MainShellState extends ConsumerState<MainShell> {
                 NavigationDestination(
                   icon: Icon(Icons.analytics_rounded),
                   label: 'Tracker',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.trending_up_rounded),
+                  label: 'Grow',
                 ),
                 NavigationDestination(
                   icon: Icon(Icons.person_rounded),

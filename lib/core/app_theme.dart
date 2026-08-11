@@ -7,7 +7,8 @@ class AppTheme {
 
   static ThemeData light = ThemeData(
     useMaterial3: true,
-    scaffoldBackgroundColor: Colors.transparent,
+    brightness: Brightness.light,
+    scaffoldBackgroundColor: Colors.grey[50],
     splashFactory: InkSparkle.splashFactory,
     colorScheme: ColorScheme.fromSeed(
       seedColor: AppColors.primary,
@@ -16,8 +17,6 @@ class AppTheme {
       error: AppColors.danger,
     ),
     textTheme: GoogleFonts.plusJakartaSansTextTheme().copyWith(
-      // One clean type family end-to-end instead of a display/body pairing —
-      // reads as a modern product UI rather than a stylized poster.
       titleLarge: GoogleFonts.plusJakartaSans(
         fontWeight: FontWeight.w700,
         color: AppColors.textDark,
