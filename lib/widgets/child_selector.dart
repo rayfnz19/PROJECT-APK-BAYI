@@ -35,17 +35,17 @@ class ChildSelector extends ConsumerWidget {
                 color: AppColors.cardLight,
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: Row(
+              child: const Row(
                 children: [
-                  const Icon(Icons.child_care, size: 18, color: AppColors.primary),
-                  const SizedBox(width: 10),
-                  const Expanded(
+                  Icon(Icons.child_care, size: 18, color: AppColors.primary),
+                  SizedBox(width: 10),
+                  Expanded(
                     child: Text(
                       "Add your child's data for a more accurate result",
                       style: TextStyle(fontSize: 12.5),
                     ),
                   ),
-                  const Icon(Icons.chevron_right, size: 18, color: AppColors.mist),
+                  Icon(Icons.chevron_right, size: 18, color: AppColors.mist),
                 ],
               ),
             ),

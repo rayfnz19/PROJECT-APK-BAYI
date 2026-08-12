@@ -110,7 +110,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       color: Colors.white,
                       boxShadow: [
                         BoxShadow(
-                          color: AppColors.primary.withOpacity(0.22),
+                          color: AppColors.primary.withValues(alpha: 0.22),
                           blurRadius: 24,
                           spreadRadius: 4,
                         ),
@@ -129,7 +129,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   const SizedBox(height: 24),
 
                   // --- Eyebrow + headline + microcopy ---
-                  Text(
+                  const Text(
                     'BABY TRANSLATOR',
                     style: TextStyle(
                       color: AppColors.primaryDark,
@@ -145,10 +145,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                   const SizedBox(height: 8),
-                  Text(
+                  const Text(
                     'Sign in to keep understanding what your little one\nis trying to tell you.',
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: AppColors.mist, fontSize: 14, height: 1.5),
+                    style: TextStyle(color: AppColors.mist, fontSize: 14, height: 1.5),
                   ),
                   const SizedBox(height: 32),
 
@@ -157,12 +157,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     width: double.infinity,
                     padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.92),
+                      color: Colors.white.withValues(alpha: 0.92),
                       borderRadius: BorderRadius.circular(28),
                       border: Border.all(color: Colors.white, width: 1),
                       boxShadow: [
                         BoxShadow(
-                          color: AppColors.primary.withOpacity(0.10),
+                          color: AppColors.primary.withValues(alpha: 0.10),
                           blurRadius: 30,
                           offset: const Offset(0, 12),
                         ),

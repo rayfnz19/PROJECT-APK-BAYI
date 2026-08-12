@@ -114,8 +114,8 @@ class _FeedingScreenState extends State<FeedingScreen> {
           icon: const Icon(Icons.arrow_back_ios, color: Colors.purple),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Row(
-          children: const [
+        title: const Row(
+          children: [
             Icon(Icons.local_drink_rounded, color: Colors.purple),
             SizedBox(width: 8),
             Text(

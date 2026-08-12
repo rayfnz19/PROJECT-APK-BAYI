@@ -6,7 +6,7 @@ import '../../providers/diaper_provider.dart';
 class DiaperScreen extends ConsumerStatefulWidget {
   final String childId;
 
-  const DiaperScreen({Key? key, required this.childId}) : super(key: key);
+  const DiaperScreen({super.key, required this.childId});
 
   @override
   ConsumerState<DiaperScreen> createState() => _DiaperScreenState();
@@ -86,7 +86,7 @@ class _DiaperScreenState extends ConsumerState<DiaperScreen> {
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
-                value: selectedStatus,
+                initialValue: selectedStatus,
                 decoration: const InputDecoration(
                   labelText: 'Status Popok',
                   border: OutlineInputBorder(),

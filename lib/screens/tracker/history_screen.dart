@@ -38,8 +38,8 @@ class HistoryScreen extends ConsumerWidget {
           icon: const Icon(Icons.arrow_back_ios, color: purpleThemeColor),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Row(
-          children: const [
+        title: const Row(
+          children: [
             Icon(Icons.history_rounded, color: purpleThemeColor),
             SizedBox(width: 8),
             Text(

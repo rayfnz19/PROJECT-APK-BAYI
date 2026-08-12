@@ -6,7 +6,7 @@ import '../../providers/medication_provider.dart';
 class MedicationScreen extends ConsumerStatefulWidget {
   final String childId;
 
-  const MedicationScreen({Key? key, required this.childId}) : super(key: key);
+  const MedicationScreen({super.key, required this.childId});
 
   @override
   ConsumerState<MedicationScreen> createState() => _MedicationScreenState();

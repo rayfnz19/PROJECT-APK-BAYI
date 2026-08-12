@@ -59,7 +59,7 @@ class _EditParentScreenState extends ConsumerState<EditParentScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: SafeAppBar(title: const Text('Parent Data')),
+      appBar: const SafeAppBar(title: Text('Parent Data')),
       extendBodyBehindAppBar: true,
       body: DecorativeBackground(
         child: SafeArea(
@@ -78,8 +78,8 @@ class _EditParentScreenState extends ConsumerState<EditParentScreen> {
                           style: TextStyle(color: AppColors.mist, fontSize: 13),
                         ),
                         const SizedBox(height: 20),
-                        Row(
-                          children: const [
+                        const Row(
+                          children: [
                             Icon(Icons.family_restroom, size: 18, color: AppColors.primary),
                             SizedBox(width: 6),
                             Text('Parent', style: TextStyle(fontWeight: FontWeight.w700)),

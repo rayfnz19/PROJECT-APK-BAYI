@@ -97,8 +97,8 @@ class _DiaperScreenState extends State<DiaperScreen> {
           icon: const Icon(Icons.arrow_back_ios, color: Colors.amber),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Row(
-          children: const [
+        title: const Row(
+          children: [
             Icon(Icons.baby_changing_station, color: Colors.amber),
             SizedBox(width: 8),
             Text('Diaper', style: TextStyle(color: Colors.amber, fontWeight: FontWeight.bold)),
@@ -149,7 +149,7 @@ class _DiaperScreenState extends State<DiaperScreen> {
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.grey.withOpacity(0.05),
+                          color: Colors.grey.withValues(alpha: 0.05),
                           blurRadius: 5,
                           offset: const Offset(0, 2),
                         ),

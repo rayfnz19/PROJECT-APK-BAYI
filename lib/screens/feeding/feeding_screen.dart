@@ -6,7 +6,7 @@ import '../../providers/feeding_provider.dart';
 class FeedingScreen extends ConsumerStatefulWidget {
   final String childId;
 
-  const FeedingScreen({Key? key, required this.childId}) : super(key: key);
+  const FeedingScreen({super.key, required this.childId});
 
   @override
   ConsumerState<FeedingScreen> createState() => _FeedingScreenState();

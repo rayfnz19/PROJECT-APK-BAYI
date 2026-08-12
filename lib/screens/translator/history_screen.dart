@@ -14,7 +14,7 @@ class HistoryScreen extends ConsumerWidget {
     final asyncHistory = ref.watch(historyStreamProvider);
 
     return Scaffold(
-      appBar: SafeAppBar(title: const Text('Analysis History')),
+      appBar: const SafeAppBar(title: Text('Analysis History')),
       extendBodyBehindAppBar: true,
       body: DecorativeBackground(
         child: SafeArea(

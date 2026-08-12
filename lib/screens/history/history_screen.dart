@@ -156,7 +156,7 @@ class HistoryScreen extends ConsumerWidget {
                         margin: const EdgeInsets.only(bottom: 12),
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: log.color.withOpacity(0.15),
+                          color: log.color.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(16),
                         ),
                         child: Row(
@@ -175,7 +175,7 @@ class HistoryScreen extends ConsumerWidget {
                                     style: TextStyle(
                                       fontWeight: FontWeight.bold,
                                       fontSize: 15,
-                                      color: log.color.withOpacity(0.9),
+                                      color: log.color.withValues(alpha: 0.9),
                                     ),
                                   ),
                                   const SizedBox(height: 4),

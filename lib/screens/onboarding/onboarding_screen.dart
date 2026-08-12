@@ -112,8 +112,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         const SizedBox(height: 16),
-                        Row(
-                          children: const [
+                        const Row(
+                          children: [
                             Icon(Icons.family_restroom,
                                 size: 18, color: AppColors.primary),
                             SizedBox(width: 6),
@@ -122,7 +122,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           ],
                         ),
                         const SizedBox(height: 6),
-                        Text(
+                        const Text(
                           'This input is optional. The data is used to '
                           'personalize your experience and tailor features '
                           'to you and your child.',
@@ -139,8 +139,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           icon: Icons.badge_outlined,
                         ),
                         const SizedBox(height: 20),
-                        Row(
-                          children: const [
+                        const Row(
+                          children: [
                             Icon(Icons.child_care,
                                 size: 18, color: AppColors.primary),
                             SizedBox(width: 6),
@@ -228,7 +228,7 @@ class _DatePickerField extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.primary.withOpacity(0.12)),
+          border: Border.all(color: AppColors.primary.withValues(alpha: 0.12)),
         ),
         child: Row(
           children: [

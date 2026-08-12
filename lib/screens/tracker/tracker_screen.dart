@@ -154,7 +154,7 @@ class _TrackerCard extends StatelessWidget {
             children: [
               CircleAvatar(
                 radius: 26,
-                backgroundColor: color.withOpacity(0.2),
+                backgroundColor: color.withValues(alpha: 0.2),
                 child: Icon(icon, size: 26, color: color),
               ),
               const SizedBox(height: 8),

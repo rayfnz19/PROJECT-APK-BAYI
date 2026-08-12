@@ -72,8 +72,8 @@ class _GrowthScreenState extends State<GrowthScreen> {
           icon: const Icon(Icons.arrow_back_ios, color: Colors.teal),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Row(
-          children: const [
+        title: const Row(
+          children: [
             Icon(Icons.show_chart, color: Colors.teal),
             SizedBox(width: 8),
             Text('Growth', style: TextStyle(color: Colors.teal, fontWeight: FontWeight.bold)),

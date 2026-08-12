@@ -111,12 +111,12 @@ class _LegalDocumentScreenState extends ConsumerState<LegalDocumentScreen> {
       ),
       'p': Style(
         color: AppColors.textDark,
-        lineHeight: LineHeight(1.5),
+        lineHeight: const LineHeight(1.5),
         margin: Margins.only(bottom: 10),
       ),
       'li': Style(
         color: AppColors.textDark,
-        lineHeight: LineHeight(1.5),
+        lineHeight: const LineHeight(1.5),
         margin: Margins.only(bottom: 6),
       ),
       'b': Style(fontWeight: FontWeight.w700),

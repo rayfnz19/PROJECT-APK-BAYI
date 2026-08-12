@@ -31,7 +31,7 @@ class ProfileScreen extends ConsumerWidget {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: AppColors.cardLight,
-                        border: Border.all(color: AppColors.primary.withOpacity(0.15)),
+                        border: Border.all(color: AppColors.primary.withValues(alpha: 0.15)),
                       ),
                       child: const Icon(Icons.person, size: 34, color: AppColors.primary),
                     ),

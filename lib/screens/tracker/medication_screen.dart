@@ -89,8 +89,8 @@ class _MedicationScreenState extends State<MedicationScreen> {
           icon: const Icon(Icons.arrow_back_ios, color: tealThemeColor),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Row(
-          children: const [
+        title: const Row(
+          children: [
              Icon(Icons.medical_services, color: Colors.teal),
             SizedBox(width: 8),
             Text('Medicine', style: TextStyle(color: tealThemeColor, fontWeight: FontWeight.bold)),

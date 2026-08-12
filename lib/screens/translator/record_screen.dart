@@ -48,18 +48,22 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
   Future<void> _loadSession() async {
     try {
       final session = await ref.read(recordingSessionProvider.future);
-      if (mounted) setState(() {
+      if (mounted) {
+        setState(() {
         _session = session;
         _loadingSession = false;
       });
+      }
     } catch (_) {
       // Fall back to the paid default if settings can't be fetched (e.g.
       // briefly offline) - server-side create_analysis_job() is still the
       // real source of truth for whether this ends up free or paid.
-      if (mounted) setState(() {
+      if (mounted) {
+        setState(() {
         _session = const RecordingSession(maxSeconds: 15, isFreeTrial: false);
         _loadingSession = false;
       });
+      }
     }
   }
 
@@ -132,7 +136,7 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
 
     try {
       final bytes = await readRecordedBytes(pathOrBlobUrl);
-      final ext = kIsWeb ? 'webm' : 'm4a';
+      const ext = kIsWeb ? 'webm' : 'm4a';
       final childId = ref.read(activeChildProvider)?.id;
 
       final job = await ref.read(analysisRepositoryProvider).createJob(
@@ -217,7 +221,7 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: SafeAppBar(title: const Text('Record Audio')),
+      appBar: const SafeAppBar(title: Text('Record Audio')),
       extendBodyBehindAppBar: true,
       body: DecorativeBackground(
         child: SafeArea(
@@ -243,7 +247,7 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                         decoration: BoxDecoration(
-                          color: AppColors.glow.withOpacity(0.15),
+                          color: AppColors.glow.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: const Text(
@@ -274,7 +278,7 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
                           boxShadow: [
                             BoxShadow(
                               color: (_isRecording ? AppColors.danger : AppColors.primary)
-                                  .withOpacity(0.35),
+                                  .withValues(alpha: 0.35),
                               blurRadius: 24,
                               spreadRadius: 4,
                             ),

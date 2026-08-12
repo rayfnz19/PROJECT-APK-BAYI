@@ -101,7 +101,7 @@ class _BuyCreditsScreenState extends ConsumerState<BuyCreditsScreen> {
     final creditPacksAsync = ref.watch(creditPacksProvider);
 
     return Scaffold(
-      appBar: SafeAppBar(title: const Text('AI Credits')),
+      appBar: const SafeAppBar(title: Text('AI Credits')),
       extendBodyBehindAppBar: true,
       body: DecorativeBackground(
         child: SafeArea(
@@ -310,7 +310,7 @@ class _MockPackList extends StatelessWidget {
           margin: const EdgeInsets.only(bottom: 10),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
-            color: AppColors.primary.withOpacity(0.08),
+            color: AppColors.primary.withValues(alpha: 0.08),
             borderRadius: BorderRadius.circular(10),
           ),
           child: const Text(

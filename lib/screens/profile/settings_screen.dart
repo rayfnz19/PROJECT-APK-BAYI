@@ -12,7 +12,7 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: SafeAppBar(title: const Text('Settings')),
+      appBar: const SafeAppBar(title: Text('Settings')),
       extendBodyBehindAppBar: true,
       body: DecorativeBackground(
         child: SafeArea(
@@ -23,11 +23,11 @@ class SettingsScreen extends StatelessWidget {
                 maxWidth: 560,
                 child: Column(
                   children: [
-                    Card(
+                    const Card(
                       child: ListTile(
-                        leading: const Icon(Icons.info_outline, color: AppColors.primary),
-                        title: const Text('About Baby Translator'),
-                        subtitle: const Text('v1.0.0 - MVP'),
+                        leading: Icon(Icons.info_outline, color: AppColors.primary),
+                        title: Text('About Baby Translator'),
+                        subtitle: Text('v1.0.0 - MVP'),
                       ),
                     ),
                     const SizedBox(height: 10),

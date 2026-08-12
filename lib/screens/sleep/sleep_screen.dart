@@ -6,7 +6,7 @@ import '../../providers/sleep_provider.dart';
 class SleepScreen extends ConsumerStatefulWidget {
   final String childId;
 
-  const SleepScreen({Key? key, required this.childId}) : super(key: key);
+  const SleepScreen({super.key, required this.childId});
 
   @override
   ConsumerState<SleepScreen> createState() => _SleepScreenState();

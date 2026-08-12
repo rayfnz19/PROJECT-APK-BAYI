@@ -36,7 +36,7 @@ class _TimelineScreenState extends ConsumerState<TimelineScreen> {
         return Theme(
           data: Theme.of(context).copyWith(
             colorScheme: const ColorScheme.light(
-              primary: Colors.teal,
+              primary: Colors.purple,
               onPrimary: Colors.white,
               onSurface: Colors.black87,
             ),
@@ -101,7 +101,7 @@ class _TimelineScreenState extends ConsumerState<TimelineScreen> {
 
   @override
   Widget build(BuildContext context) {
-    const tealColor = Colors.teal;
+    const tealColor = Colors.purple;
     
     // Buat parameter filter untuk provider
     final filterParams = TimelineFilterParams(
@@ -391,11 +391,11 @@ class _TimelineScreenState extends ConsumerState<TimelineScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? Colors.teal : Colors.white,
+          color: isSelected ? Colors.purple : Colors.white,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: isSelected ? Colors.teal : Colors.grey.shade200),
+          border: Border.all(color: isSelected ? Colors.purple : Colors.grey.shade200),
           boxShadow: isSelected
-              ? [BoxShadow(color: Colors.teal.withOpacity(0.2), blurRadius: 4, offset: const Offset(0, 2))]
+              ? [BoxShadow(color: Colors.purple.withValues(alpha: 0.2), blurRadius: 4, offset: const Offset(0, 2))]
               : [],
         ),
         child: Row(
@@ -442,17 +442,17 @@ class _TimelineScreenState extends ConsumerState<TimelineScreen> {
   Color _getColorForCategory(String category) {
     switch (category.toLowerCase()) {
       case 'sleep':
-        return Colors.blue.shade50.withOpacity(0.6);
+        return Colors.blue.shade50.withValues(alpha: 0.6);
       case 'feeding':
-        return Colors.pink.shade50.withOpacity(0.5);
+        return Colors.pink.shade50.withValues(alpha: 0.5);
       case 'breastfeeding':
-        return Colors.purple.shade50.withOpacity(0.5);
+        return Colors.purple.shade50.withValues(alpha: 0.5);
       case 'diaper':
-        return Colors.amber.shade50.withOpacity(0.6);
+        return Colors.amber.shade50.withValues(alpha: 0.6);
       case 'medication':
-        return Colors.red.shade50.withOpacity(0.5);
+        return Colors.red.shade50.withValues(alpha: 0.5);
       case 'growth':
-        return Colors.teal.shade50.withOpacity(0.6);
+        return Colors.purple.shade50.withValues(alpha: 0.6);
       default:
         return Colors.grey.shade100;
     }
@@ -471,7 +471,7 @@ class _TimelineScreenState extends ConsumerState<TimelineScreen> {
       case 'medication':
         return Colors.red.shade400;
       case 'growth':
-        return Colors.teal.shade400;
+        return Colors.purple.shade400;
       default:
         return Colors.grey.shade600;
     }

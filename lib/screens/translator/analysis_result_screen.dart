@@ -33,8 +33,8 @@ class AnalysisResultScreen extends ConsumerWidget {
     final asyncJob = ref.watch(analysisJobStreamProvider(jobId));
 
     return Scaffold(
-      appBar: SafeAppBar(
-        title: const Text('Analysis Result'),
+      appBar: const SafeAppBar(
+        title: Text('Analysis Result'),
         // This screen is reachable straight from a push notification or a
         // bare '/analysis/:jobId' URL with no page stack behind it -
         // that's the exact case SafeAppBar exists for. History is the
@@ -96,7 +96,7 @@ class _ProcessingState extends StatelessWidget {
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 8),
-              Text(
+              const Text(
                 'You can move to another page, this process will still '
                 'run on the server. Come back here later to see the results.',
                 textAlign: TextAlign.center,
@@ -144,10 +144,10 @@ class _CompletedState extends ConsumerWidget {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: AppColors.primary.withOpacity(0.06)),
+                border: Border.all(color: AppColors.primary.withValues(alpha: 0.06)),
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.primary.withOpacity(0.10),
+                    color: AppColors.primary.withValues(alpha: 0.10),
                     blurRadius: 20,
                     offset: const Offset(0, 8),
                   ),
@@ -320,7 +320,7 @@ class _CauseBar extends StatelessWidget {
           child: LinearProgressIndicator(
             value: cause.percentage / 100,
             minHeight: 8,
-            backgroundColor: AppColors.primary.withOpacity(0.08),
+            backgroundColor: AppColors.primary.withValues(alpha: 0.08),
             valueColor: const AlwaysStoppedAnimation(AppColors.primary),
           ),
         ),
@@ -412,7 +412,7 @@ class _UpgradeTeaserCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.primary.withOpacity(0.15)),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.15)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

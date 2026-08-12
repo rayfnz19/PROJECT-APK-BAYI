@@ -46,7 +46,7 @@ class ChildrenScreen extends ConsumerWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppColors.primary.withOpacity(0.12)),
+                    border: Border.all(color: AppColors.primary.withValues(alpha: 0.12)),
                   ),
                   child: Row(
                     children: [
@@ -121,7 +121,7 @@ class ChildrenScreen extends ConsumerWidget {
     final asyncChildren = ref.watch(childrenListProvider);
 
     return Scaffold(
-      appBar: SafeAppBar(title: const Text('Child Data')),
+      appBar: const SafeAppBar(title: Text('Child Data')),
       extendBodyBehindAppBar: true,
       floatingActionButton: FloatingActionButton(
         onPressed: () => _showChildDialog(context, ref),

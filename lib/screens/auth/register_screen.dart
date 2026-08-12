@@ -100,7 +100,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       onPressed: () => context.go('/login'),
                       icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textDark),
                       style: IconButton.styleFrom(
-                        backgroundColor: Colors.white.withOpacity(0.7),
+                        backgroundColor: Colors.white.withValues(alpha: 0.7),
                         shape: const CircleBorder(),
                       ),
                     ),
@@ -108,7 +108,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   const SizedBox(height: 12),
 
                   // --- Eyebrow + headline + microcopy ---
-                  Text(
+                  const Text(
                     'BABY TRANSLATOR',
                     style: TextStyle(
                       color: AppColors.primaryDark,
@@ -136,12 +136,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     width: double.infinity,
                     padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.92),
+                      color: Colors.white.withValues(alpha: 0.92),
                       borderRadius: BorderRadius.circular(28),
                       border: Border.all(color: Colors.white, width: 1),
                       boxShadow: [
                         BoxShadow(
-                          color: AppColors.primary.withOpacity(0.10),
+                          color: AppColors.primary.withValues(alpha: 0.10),
                           blurRadius: 30,
                           offset: const Offset(0, 12),
                         ),

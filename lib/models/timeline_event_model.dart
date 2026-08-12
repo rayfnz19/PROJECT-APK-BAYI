@@ -1,4 +1,4 @@
-factory TimelineEvent.fromMap(Map<String, dynamic> map, String categoryType) {
+TimelineEvent.fromMap(Map<String, dynamic> map, String categoryType) {
     // 1. Ambil waktu dari berbagai kemungkinan nama kolom di database
     final dateStr = map['logged_time'] ?? 
                     map['start_time'] ?? 

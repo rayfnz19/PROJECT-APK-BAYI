@@ -86,9 +86,9 @@ class _BreastfeedingScreenState extends State<BreastfeedingScreen> {
           icon: const Icon(Icons.arrow_back_ios, color: purpleThemeColor),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Row(
-          children: const [
-            Icon(Icons.child_care, color: const Color(0xFF9C27B0)),
+        title: const Row(
+          children: [
+            Icon(Icons.child_care, color: Color(0xFF9C27B0)),
             SizedBox(width: 8),
             Text('Breastfeeding', style: TextStyle(color: purpleThemeColor, fontWeight: FontWeight.bold)),
           ],

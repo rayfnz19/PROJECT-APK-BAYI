@@ -157,7 +157,7 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
     final sessionAsync = ref.watch(recordingSessionProvider);
 
     return Scaffold(
-      appBar: SafeAppBar(title: const Text('Upload Audio')),
+      appBar: const SafeAppBar(title: Text('Upload Audio')),
       extendBodyBehindAppBar: true,
       body: DecorativeBackground(
         child: SafeArea(
@@ -181,7 +181,7 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 12, vertical: 6),
                                 decoration: BoxDecoration(
-                                  color: AppColors.glow.withOpacity(0.15),
+                                  color: AppColors.glow.withValues(alpha: 0.15),
                                   borderRadius: BorderRadius.circular(20),
                                 ),
                                 child: Text(
@@ -209,7 +209,7 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(
-                            color: AppColors.primary.withOpacity(0.25),
+                            color: AppColors.primary.withValues(alpha: 0.25),
                             width: 1.4,
                           ),
                         ),
@@ -218,7 +218,7 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
                             Container(
                               width: 56,
                               height: 56,
-                              decoration: BoxDecoration(
+                              decoration: const BoxDecoration(
                                 color: AppColors.cardLight,
                                 shape: BoxShape.circle,
                               ),

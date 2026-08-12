@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'home_screen.dart';
 import '../translator/translator_hub_screen.dart';
-import '../tracker/tracker_screen.dart'; 
 import '../profile/profile_screen.dart';
 import '../../providers/auth_providers.dart';
 import '../../services/revenuecat_service.dart';
@@ -47,7 +46,7 @@ class _MainShellState extends ConsumerState<MainShell> {
             .eq('parent_id', user.id)
             .limit(1);
 
-        if (response != null && (response as List).isNotEmpty) {
+        if ((response as List).isNotEmpty) {
           setState(() {
             _activeChildId = response[0]['id'].toString();
             _isLoadingChild = false;

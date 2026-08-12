@@ -9,7 +9,6 @@ import '../../widgets/credits_badge.dart';
 import '../../widgets/decorative_background.dart';
 import '../../widgets/quick_action_button.dart';
 import '../../widgets/responsive_center.dart';
-import '../growth/growth_development_screen.dart';
 
 /// How many recent analyses to preview on Home before handing off to the
 /// full History screen via the "See more" link.
@@ -89,10 +88,10 @@ class HomeScreen extends ConsumerWidget {
                             decoration: BoxDecoration(
                               color: Colors.white,
                               borderRadius: BorderRadius.circular(18),
-                              border: Border.all(color: AppColors.primary.withOpacity(0.06)),
+                              border: Border.all(color: AppColors.primary.withValues(alpha: 0.06)),
                               boxShadow: [
                                 BoxShadow(
-                                  color: AppColors.primary.withOpacity(0.08),
+                                  color: AppColors.primary.withValues(alpha: 0.08),
                                   blurRadius: 16,
                                   offset: const Offset(0, 6),
                                 ),
@@ -182,7 +181,7 @@ class HomeScreen extends ConsumerWidget {
                               width: double.infinity,
                               padding: const EdgeInsets.all(16),
                               decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.6),
+                                color: Colors.white.withValues(alpha: 0.6),
                                 borderRadius: BorderRadius.circular(16),
                               ),
                               child: const Text(
@@ -224,7 +223,7 @@ class _EmptyChildCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.primary.withOpacity(0.06)),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.06)),
       ),
       child: Row(
         children: [

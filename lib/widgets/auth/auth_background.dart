@@ -24,14 +24,14 @@ class AuthBackground extends StatelessWidget {
           Positioned(
             top: -90,
             left: -70,
-            child: _Glow(color: AppColors.primary.withOpacity(0.28), size: 260),
+            child: _Glow(color: AppColors.primary.withValues(alpha: 0.28), size: 260),
           ),
           // Warm apricot glow, upper-right, smaller and offset so the two
           // blend rather than mirror each other.
           Positioned(
             top: -40,
             right: -60,
-            child: _Glow(color: AppColors.glow.withOpacity(0.24), size: 200),
+            child: _Glow(color: AppColors.glow.withValues(alpha: 0.24), size: 200),
           ),
           // A handful of faint stars, reusing the existing star asset so it
           // ties back to the rest of the app.

@@ -6,7 +6,7 @@ import '../../providers/breastfeeding_provider.dart';
 class BreastfeedingScreen extends ConsumerStatefulWidget {
   final String childId;
 
-  const BreastfeedingScreen({Key? key, required this.childId}) : super(key: key);
+  const BreastfeedingScreen({super.key, required this.childId});
 
   @override
   ConsumerState<BreastfeedingScreen> createState() => _BreastfeedingScreenState();
@@ -89,7 +89,7 @@ class _BreastfeedingScreenState extends ConsumerState<BreastfeedingScreen> {
                   ),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<String>(
-                    value: selectedSide,
+                    initialValue: selectedSide,
                     decoration: const InputDecoration(
                       labelText: 'Sisi Payudara',
                       border: OutlineInputBorder(),

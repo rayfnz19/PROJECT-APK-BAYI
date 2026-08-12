@@ -60,11 +60,11 @@ class AppTheme {
       hintStyle: GoogleFonts.plusJakartaSans(color: AppColors.mist, fontSize: 14),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(color: AppColors.primary.withOpacity(0.12)),
+        borderSide: BorderSide(color: AppColors.primary.withValues(alpha: 0.12)),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(color: AppColors.primary.withOpacity(0.12)),
+        borderSide: BorderSide(color: AppColors.primary.withValues(alpha: 0.12)),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
@@ -83,7 +83,7 @@ class AppTheme {
       style: ElevatedButton.styleFrom(
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
-        disabledBackgroundColor: AppColors.primary.withOpacity(0.4),
+        disabledBackgroundColor: AppColors.primary.withValues(alpha: 0.4),
         padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
         textStyle: GoogleFonts.plusJakartaSans(
           fontWeight: FontWeight.w600,
@@ -97,7 +97,7 @@ class AppTheme {
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: AppColors.primaryDark,
-        side: BorderSide(color: AppColors.primary.withOpacity(0.35)),
+        side: BorderSide(color: AppColors.primary.withValues(alpha: 0.35)),
         padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
         textStyle: GoogleFonts.plusJakartaSans(
           fontWeight: FontWeight.w600,
@@ -135,7 +135,7 @@ class AppTheme {
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
-        side: BorderSide(color: AppColors.primary.withOpacity(0.06)),
+        side: BorderSide(color: AppColors.primary.withValues(alpha: 0.06)),
       ),
     ),
     listTileTheme: ListTileThemeData(
@@ -148,17 +148,17 @@ class AppTheme {
       backgroundColor: Colors.white,
       elevation: 0,
       surfaceTintColor: Colors.transparent,
-      indicatorColor: AppColors.primary.withOpacity(0.14),
-      labelTextStyle: MaterialStateProperty.resolveWith((states) {
-        final selected = states.contains(MaterialState.selected);
+      indicatorColor: AppColors.primary.withValues(alpha: 0.14),
+      labelTextStyle: WidgetStateProperty.resolveWith((states) {
+        final selected = states.contains(WidgetState.selected);
         return GoogleFonts.plusJakartaSans(
           fontSize: 12,
           fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
           color: selected ? AppColors.primaryDark : AppColors.mist,
         );
       }),
-      iconTheme: MaterialStateProperty.resolveWith((states) {
-        final selected = states.contains(MaterialState.selected);
+      iconTheme: WidgetStateProperty.resolveWith((states) {
+        final selected = states.contains(WidgetState.selected);
         return IconThemeData(
           color: selected ? AppColors.primaryDark : AppColors.mist,
         );
@@ -192,11 +192,11 @@ class AppTheme {
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
     ),
-    dividerTheme: DividerThemeData(color: AppColors.primary.withOpacity(0.08)),
+    dividerTheme: DividerThemeData(color: AppColors.primary.withValues(alpha: 0.08)),
     progressIndicatorTheme: const ProgressIndicatorThemeData(color: AppColors.primary),
     radioTheme: RadioThemeData(
-      fillColor: MaterialStateProperty.resolveWith(
-        (states) => states.contains(MaterialState.selected) ? AppColors.primary : AppColors.mist,
+      fillColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected) ? AppColors.primary : AppColors.mist,
       ),
     ),
   );

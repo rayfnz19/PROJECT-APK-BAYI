@@ -4,8 +4,6 @@ import '../feeding/feeding_screen.dart';
 import '../diaper/diaper_screen.dart';
 import '../sleep/sleep_screen.dart';
 import '../growth/growth_screen.dart';
-import '../breastfeeding/breastfeeding_screen.dart';
-import '../medication/medication_screen.dart';
 import '../../providers/history_provider.dart';
 
 class DashboardScreen extends ConsumerWidget {
@@ -13,10 +11,10 @@ class DashboardScreen extends ConsumerWidget {
   final String childName;
 
   const DashboardScreen({
-    Key? key,
+    super.key,
     required this.childId,
     required this.childName,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

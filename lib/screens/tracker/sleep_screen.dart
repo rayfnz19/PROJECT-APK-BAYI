@@ -118,8 +118,8 @@ class _SleepScreenState extends State<SleepScreen> {
           icon: const Icon(Icons.arrow_back_ios, color: Colors.indigo),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Row(
-          children: const [
+        title: const Row(
+          children: [
             Icon(Icons.bedtime, color: Colors.indigo),
             SizedBox(width: 8),
             Text('Sleep', style: TextStyle(color: Colors.indigo, fontWeight: FontWeight.bold)),

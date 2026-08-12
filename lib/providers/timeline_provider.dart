@@ -19,11 +19,17 @@ class TimelineEvent {
   });
 
   factory TimelineEvent.fromMap(Map<String, dynamic> map, String categoryType) {
-    final dateStr = map['start_time'] ?? map['logged_time'] ?? map['created_at'] ?? map['timestamp'];
+    final dateStr = map['logged_time'] ?? 
+                    map['start_time'] ?? 
+                    map['created_at'] ?? 
+                    map['timestamp'] ?? 
+                    map['time'] ?? 
+                    map['date'];
+                    
     final endDateStr = map['end_time'];
                 
     final DateTime dt = dateStr != null 
-        ? (DateTime.tryParse(dateStr.toString()) ?? DateTime.now()) 
+        ? _parseLocalDate(dateStr.toString()) 
         : DateTime.now();
     
     final String formattedTime = "${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}";
@@ -34,18 +40,31 @@ class TimelineEvent {
     if (categoryType == 'Sleep') {
       title = 'Sleep';
       if (endDateStr != null) {
-        final start = DateTime.tryParse(dateStr.toString());
-        final end = DateTime.tryParse(endDateStr.toString());
-        if (start != null && end != null) {
-          final diff = end.difference(start).inMinutes;
-          subtitle = '$diff mins';
-        }
+        final start = _parseLocalDate(dateStr.toString());
+        final end = _parseLocalDate(endDateStr.toString());
+        final diff = end.difference(start).inMinutes;
+        subtitle = '$diff mins';
       }
     } else if (categoryType == 'Feeding') {
-      title = map['food_type'] ?? 'Feeding';
+      title = map['feeding_type'] ?? 'Feeding';
       subtitle = (map['amount_ml'] != null ? '${map['amount_ml']} ml' : '');
+    } else if (categoryType == 'Breastfeeding') {
+      title = 'Breastfeeding';
+      final duration = map['duration_minutes'] ?? map['duration'] ?? '';
+      final side = map['side'] ?? '';
+      subtitle = '${duration.toString()} mins${side.toString().isNotEmpty ? ' - Side: $side' : ''}';
     } else if (categoryType == 'Diaper') {
       title = 'Diaper (${map['condition'] ?? 'Wet/Dirty'})';
+    } else if (categoryType == 'Medication') {
+      title = map['medication_name'] ?? map['medicine_name'] ?? map['medicine'] ?? map['name'] ?? map['title'] ?? 'Medication';
+      final dosage = map['dosage'] ?? map['amount'] ?? '';
+      final notes = map['notes'] ?? '';
+      
+      if (dosage.toString().isNotEmpty && notes.isNotEmpty) {
+        subtitle = '$dosage - $notes';
+      } else {
+        subtitle = dosage.isNotEmpty ? dosage.toString() : notes;
+      }
     } else if (categoryType == 'Growth') {
       title = 'Growth Update';
       final w = map['weight_kg'] ?? map['weight'] ?? '0';
@@ -60,6 +79,29 @@ class TimelineEvent {
       subtitle: subtitle,
       time: formattedTime,
       createdAt: dt,
+    );
+  }
+
+  // Fungsi helper yang telah diperbaiki untuk mengunci waktu lokal murni tanpa geser tanggal
+  static DateTime _parseLocalDate(String dateStr) {
+    // Bersihkan string dari penanda zona waktu (Z atau offset +00:00)
+    String cleanStr = dateStr;
+    if (cleanStr.endsWith('Z')) {
+      cleanStr = cleanStr.substring(0, cleanStr.length - 1);
+    }
+    final tzIndex = cleanStr.indexOf(RegExp(r'[+\-]\d{2}:?\d{2}$'));
+    if (tzIndex != -1) {
+      cleanStr = cleanStr.substring(0, tzIndex);
+    }
+
+    final parsed = DateTime.tryParse(cleanStr);
+    if (parsed == null) return DateTime.now();
+    
+    // Paksa ambil angka tahun, bulan, hari, jam, menit persis seperti teks aslinya
+    return DateTime(
+      parsed.year, parsed.month, parsed.day,
+      parsed.hour, parsed.minute, parsed.second,
+      parsed.millisecond, parsed.microsecond,
     );
   }
 }
@@ -95,7 +137,7 @@ class TimelineFilterParams {
 class TimelineNotifier extends StateNotifier<AsyncValue<List<TimelineEvent>>> {
   final TimelineFilterParams params;
   final SupabaseClient _supabase = Supabase.instance.client;
-  List<RealtimeChannel> _channels = [];
+  final List<RealtimeChannel> _channels = [];
 
   TimelineNotifier(this.params) : super(const AsyncValue.loading()) {
     fetchEvents();
@@ -142,24 +184,23 @@ class TimelineNotifier extends StateNotifier<AsyncValue<List<TimelineEvent>>> {
     try {
       List<TimelineEvent> allEvents = [];
 
-      // Tentukan rentang tanggal berdasarkan filterType
       DateTime? startDate;
       DateTime? endDate;
       final now = DateTime.now();
 
       if (params.filterType == 'Today') {
-        startDate = DateTime(now.year, now.month, now.day);
-        endDate = DateTime(now.year, now.month, now.day, 23, 59, 59);
+        startDate = DateTime(now.year, now.month, now.day, 0, 0, 0);
+        endDate = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
       } else if (params.filterType == 'Yesterday') {
         final yesterday = now.subtract(const Duration(days: 1));
-        startDate = DateTime(yesterday.year, yesterday.month, yesterday.day);
-        endDate = DateTime(yesterday.year, yesterday.month, yesterday.day, 23, 59, 59);
+        startDate = DateTime(yesterday.year, yesterday.month, yesterday.day, 0, 0, 0);
+        endDate = DateTime(yesterday.year, yesterday.month, yesterday.day, 23, 59, 59, 999);
       } else if (params.filterType == 'Last 7 days') {
         startDate = now.subtract(const Duration(days: 7));
-        endDate = now;
+        endDate = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
       } else if (params.filterType == 'Last 30 days') {
         startDate = now.subtract(const Duration(days: 30));
-        endDate = now;
+        endDate = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
       } else if (params.filterType == 'Custom range') {
         if (params.fromDate != null) {
           startDate = DateTime(params.fromDate!.year, params.fromDate!.month, params.fromDate!.day);
@@ -173,14 +214,12 @@ class TimelineNotifier extends StateNotifier<AsyncValue<List<TimelineEvent>>> {
         try {
           var query = _supabase.from(tableName).select().eq('child_id', params.childId);
           
-          // Eksekusi query
           final res = await query;
           
-          if (res != null && (res as List).isNotEmpty) {
+          if ((res as List).isNotEmpty) {
             for (var item in (res as List)) {
               final event = TimelineEvent.fromMap(item, categoryName);
               
-              // Filter berdasarkan rentang tanggal di sisi Dart jika tanggal valid
               bool matchesDate = true;
               if (startDate != null && event.createdAt.isBefore(startDate)) {
                 matchesDate = false;
@@ -217,7 +256,6 @@ class TimelineNotifier extends StateNotifier<AsyncValue<List<TimelineEvent>>> {
   }
 }
 
-// Gunakan family dengan parameter TimelineFilterParams
 final timelineProvider = StateNotifierProvider.family<TimelineNotifier, AsyncValue<List<TimelineEvent>>, TimelineFilterParams>(
   (ref, params) => TimelineNotifier(params),
 );

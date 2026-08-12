@@ -25,7 +25,7 @@ class QuickActionButton extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 8),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: AppColors.primary.withOpacity(0.08)),
+            border: Border.all(color: AppColors.primary.withValues(alpha: 0.08)),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -33,7 +33,7 @@ class QuickActionButton extends StatelessWidget {
               Container(
                 width: 42,
                 height: 42,
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: AppColors.cardLight,
                   shape: BoxShape.circle,
                 ),
