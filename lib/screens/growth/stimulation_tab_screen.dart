@@ -11,7 +11,7 @@ class StimulationTabScreen extends ConsumerStatefulWidget {
 }
 
 class _StimulationTabScreenState extends ConsumerState<StimulationTabScreen> {
-  int _selectedAge = 1; // Diubah otomatis terbuka ke 1 tahun
+  int _selectedAge = 1;
 
   // Data aktivitas stimulasi lengkap dari usia 1 hingga 5 tahun
   final Map<int, List<Map<String, String>>> _stimulationData = {
@@ -76,7 +76,7 @@ class _StimulationTabScreenState extends ConsumerState<StimulationTabScreen> {
     5: [
       {
         'title': 'Writing Ones Own Name or Drawing Shapes',
-        'category': 'Fine Motor Skillsd & Pra-Akademik',
+        'category': 'Fine Motor Skills & Pra-Akademik',
         'desc': 'Train hand strength to hold a pencil and recognize letters.'
       },
       {
@@ -92,9 +92,37 @@ class _StimulationTabScreenState extends ConsumerState<StimulationTabScreen> {
     ],
   };
 
+  void _calculateAgeFromBirthDate(String birthDateStr) {
+    try {
+      DateTime birthDate = DateTime.parse(birthDateStr);
+      int ageInYears = DateTime.now().difference(birthDate).inDays ~/ 365;
+      
+      if (ageInYears < 1) {
+        ageInYears = 1;
+      } else if (ageInYears > 5) {
+        ageInYears = 5;
+      }
+
+      if (_selectedAge != ageInYears) {
+        setState(() {
+          _selectedAge = ageInYears;
+        });
+      }
+    } catch (e) {
+      debugPrint('Error parsing birth date: $e');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final childAsync = ref.watch(childDetailProvider(widget.childId));
+    
+    childAsync.whenData((data) {
+      if (data != null && data['birth_date'] != null) {
+        _calculateAgeFromBirthDate(data['birth_date']);
+      }
+    });
+
     final childName = childAsync.when(
       data: (data) => data?['name'] ?? 'Mia',
       loading: () => 'Mia',
@@ -102,6 +130,11 @@ class _StimulationTabScreenState extends ConsumerState<StimulationTabScreen> {
     );
 
     final currentActivities = _stimulationData[_selectedAge] ?? [];
+
+    // Menghitung lebar agar pas tepat 3 tombol terlihat dalam satu layar secara rapi
+    final screenWidth = MediaQuery.of(context).size.width;
+    final availableWidth = screenWidth - 24; // Padding kiri (12) + kanan (12)
+    final itemWidth = (availableWidth - 16) / 3; // 2 celah spasi antar tombol masing-masing 8px
 
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
@@ -146,29 +179,37 @@ class _StimulationTabScreenState extends ConsumerState<StimulationTabScreen> {
           ),
           const SizedBox(height: 12),
 
-          // Pilihan Usia (1 Thn - 5 Thn)
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
+          // Pilihan Usia: Tepat menampilkan 3 tombol di awal, dan bisa di-scroll untuk melihat tahun berikutnya
+          SizedBox(
+            height: 38,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
               children: [1, 2, 3, 4, 5].map((age) {
                 bool isSelected = _selectedAge == age;
                 return Container(
+                  width: itemWidth,
                   margin: const EdgeInsets.only(right: 8),
-                  child: ChoiceChip(
-                    label: Text('$age Year'),
-                    selected: isSelected,
-                    selectedColor: Colors.lightBlue.shade300,
-                    backgroundColor: Colors.grey.shade200,
-                    labelStyle: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      color: isSelected ? Colors.white : Colors.black87,
+                  child: Material(
+                    color: isSelected ? Colors.lightBlue.shade300 : Colors.grey.shade200,
+                    borderRadius: BorderRadius.circular(18),
+                    child: InkWell(
+                      onTap: () {
+                        setState(() {
+                          _selectedAge = age;
+                        });
+                      },
+                      borderRadius: BorderRadius.circular(18),
+                      child: Center(
+                        child: Text(
+                          '$age Year',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color: isSelected ? Colors.white : Colors.black87,
+                          ),
+                        ),
+                      ),
                     ),
-                    onSelected: (selected) {
-                      setState(() {
-                        _selectedAge = age;
-                      });
-                    },
                   ),
                 );
               }).toList(),
@@ -201,7 +242,7 @@ class _StimulationTabScreenState extends ConsumerState<StimulationTabScreen> {
                   border: Border.all(color: Colors.lightBlue.shade100, width: 1),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.02),
+                      color: Colors.black.withValues(alpha: 0.02),
                       blurRadius: 4,
                       offset: const Offset(0, 2),
                     ),

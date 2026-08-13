@@ -112,7 +112,7 @@ class _GrowthDevelopmentScreenState extends ConsumerState<GrowthDevelopmentScree
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      colors: [currentColor.withOpacity(0.15), Colors.white],
+                      colors: [currentColor.withValues(alpha: 0.15), Colors.white],
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                     ),
