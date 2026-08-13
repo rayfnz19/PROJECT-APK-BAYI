@@ -5,6 +5,7 @@ import 'home_screen.dart';
 import '../translator/translator_hub_screen.dart';
 import '../profile/profile_screen.dart';
 import '../../providers/auth_providers.dart';
+import '../../providers/navigation_providers.dart';
 import '../../services/revenuecat_service.dart';
 import '../../widgets/responsive_center.dart';
 import '../growth/growth_development_screen.dart';
@@ -18,8 +19,6 @@ class MainShell extends ConsumerStatefulWidget {
 }
 
 class _MainShellState extends ConsumerState<MainShell> {
-  int _index = 0;
-  String? _activeChildId;
   bool _isLoadingChild = true;
 
   @override
@@ -47,10 +46,13 @@ class _MainShellState extends ConsumerState<MainShell> {
             .limit(1);
 
         if ((response as List).isNotEmpty) {
-          setState(() {
-            _activeChildId = response[0]['id'].toString();
-            _isLoadingChild = false;
-          });
+          final id = response[0]['id'].toString();
+          ref.read(activeChildIdProvider.notifier).update((state) => state ?? id);
+          if (mounted) {
+            setState(() {
+              _isLoadingChild = false;
+            });
+          }
           return;
         }
       }
@@ -58,9 +60,11 @@ class _MainShellState extends ConsumerState<MainShell> {
       debugPrint('Error fetching active child: $e');
     }
 
-    setState(() {
-      _isLoadingChild = false;
-    });
+    if (mounted) {
+      setState(() {
+        _isLoadingChild = false;
+      });
+    }
   }
 
   @override
@@ -72,7 +76,8 @@ class _MainShellState extends ConsumerState<MainShell> {
       );
     }
 
-    final childIdToUse = _activeChildId ?? '';
+    final childIdToUse = ref.watch(activeChildIdProvider) ?? '';
+    final selectedIndex = ref.watch(mainShellTabIndexProvider);
 
     // Daftar tab menggunakan variabel dinamis agar tidak error UUID lagi
     final List<Widget> tabs = [
@@ -89,7 +94,7 @@ class _MainShellState extends ConsumerState<MainShell> {
       // out guards against a stray leftover focus/inset (e.g. from web
       // autofill) squashing the body and pushing the nav bar up.
       resizeToAvoidBottomInset: false,
-      body: IndexedStack(index: _index, children: tabs),
+      body: IndexedStack(index: selectedIndex, children: tabs),
       // Styling (colors, indicator, label/icon states) comes from
       // NavigationBarThemeData in AppTheme, so this stays declarative.
       //
@@ -104,8 +109,8 @@ class _MainShellState extends ConsumerState<MainShell> {
           child: ResponsiveCenter(
             maxWidth: 480,
             child: NavigationBar(
-              selectedIndex: _index,
-              onDestinationSelected: (i) => setState(() => _index = i),
+              selectedIndex: selectedIndex,
+              onDestinationSelected: (i) => ref.read(mainShellTabIndexProvider.notifier).state = i,
               backgroundColor: Colors.transparent,
               destinations: const [
                 NavigationDestination(

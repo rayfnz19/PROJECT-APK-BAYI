@@ -5,6 +5,7 @@ class GrowthModel {
   final double height;
   final double headCircumference;
   final DateTime recordedAt;
+  final String? notes;
 
   GrowthModel({
     required this.id,
@@ -13,6 +14,7 @@ class GrowthModel {
     required this.height,
     required this.headCircumference,
     required this.recordedAt,
+    this.notes,
   });
 
   factory GrowthModel.fromJson(Map<String, dynamic> json) {
@@ -32,6 +34,7 @@ class GrowthModel {
       height: parseVal(json['height_cm'] ?? json['height']), // Sesuaikan jika kolom height Anda bernama height_cm
       headCircumference: parseVal(json['head_circumference_cm']),
       recordedAt: DateTime.parse(json['logged_date'] ?? json['created_at']),
+      notes: json['notes']?.toString(),
     );
   }
 
@@ -42,6 +45,7 @@ class GrowthModel {
       'height_cm': height, // Sesuaikan dengan kolom Supabase Anda
       'head_circumference_cm': headCircumference,
       'logged_date': recordedAt.toIso8601String(),
+      'notes': notes,
     };
   }
 }

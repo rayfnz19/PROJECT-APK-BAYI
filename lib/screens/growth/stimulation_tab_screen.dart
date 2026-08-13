@@ -18,76 +18,76 @@ class _StimulationTabScreenState extends ConsumerState<StimulationTabScreen> {
     1: [
       {
         'title': 'Bermain Cilukba (Peek-a-boo)',
-        'category': 'Kognitif & Sosial',
-        'desc': 'Melatih konsep objek permanen dan interaksi sosial awal.'
+        'category': 'Cognitive & Social',
+        'desc': 'Practicing the concept of object permanence and early social interaction.'
       },
       {
-        'title': 'Meraih Mainan',
-        'category': 'Motorik Kasar',
-        'desc': 'Letakkan mainan di dekat bayi untuk merangsang koordinasi tangan dan mata.'
+        'title': 'Meraih Mainan (Reach and Grab)',
+        'category': 'Gross Motor Skills',
+        'desc': 'Place toys near the baby to stimulate hand-eye coordination.'
       },
     ],
     2: [
       {
-        'title': 'Menyusun Balok Susun',
-        'category': 'Motorik Halus',
-        'desc': 'Membantu anak melatih ketrampilan tangan dan pengenalan bentuk.'
+        'title': 'Stacking Blocks',
+        'category': 'Fine Motor Skills',
+        'desc': 'Helping the child practice hand skills and shape recognition.'
       },
       {
-        'title': 'Bernyanyi dan Menunjuk Anggota Tubuh',
-        'category': 'Bahasa & Sensorik',
-        'desc': 'Mengajak anak mengenali bagian tubuh melalui lagu interaktif.'
+        'title': 'Singing and Pointing to Body Parts',
+        'category': 'Language and Sensory Processing',
+        'desc': 'Helping children learn body parts through interactive songs..'
       },
     ],
     3: [
       {
-        'title': 'Bermain Puzzle Sederhana (3-4 keping)',
-        'category': 'Kognitif',
-        'desc': 'Melatih kemampuan pemecahan masalah dan konsentrasi anak usia 3 tahun.'
+        'title': 'Playing Simple Puzzles (3-4 pieces)',
+        'category': 'Cognitive',
+        'desc': 'Practicing problem-solving and concentration skills for 3-year-old children.'
       },
       {
-        'title': 'Melompat di Tempat dengan Dua Kaki',
-        'category': 'Motorik Kasar',
-        'desc': 'Membantu memperkuat otot kaki dan keseimbangan tubuh.'
+        'title': 'Jumping in Place with Both Feet',
+        'category': 'Gross Motor Skills',
+        'desc': 'Helping the child practice jumping skills and balance.'
       },
       {
-        'title': 'Belajar Mengenal Warna Dasar',
-        'category': 'Bahasa & Kognitif',
-        'desc': 'Gunakan bola atau mainan berwarna merah, biru, dan kuning untuk dikenalkan.'
+        'title': 'Learning Basic Colors',
+        'category': 'Language and Cognitive',
+        'desc': 'Use balls or toys in red, blue, and yellow colors for introduction.'
       },
     ],
     4: [
       {
-        'title': 'Menggunting Kertas dengan Pola Garis',
-        'category': 'Motorik Halus',
-        'desc': 'Melatih koordinasi motorik halus menggunakan gunting khusus anak.'
+        'title': 'Cutting Paper with Guided Lines',
+        'category': 'Fine Motor Skills',
+        'desc': 'Training fine motor coordination using child-safe scissors.'
       },
       {
         'title': 'Bermain Peran (Role Play / Masak-masakan)',
-        'category': 'Sosial & Emosional',
-        'desc': 'Merangsang imajinasi, kreativitas, dan kemampuan bersosialisasi.'
+        'category': 'Social & Emotional',
+        'desc': 'Stimulates imagination, creativity, and social skills.'
       },
       {
-        'title': 'Menghitung Benda Sehari-hari (1 sampai 10)',
-        'category': 'Kognitif',
-        'desc': 'Mengajak anak menghitung mainan atau buah secara bersama-sama.'
+        'title': 'Counting Everyday Objects (1 to 10)',
+        'category': 'Cognitive',
+        'desc': 'Encouraging children to count toys or fruits together.'
       },
     ],
     5: [
       {
-        'title': 'Menulis Nama Sendiri atau Menggambar Bentuk',
-        'category': 'Motorik Halus & Pra-Akademik',
-        'desc': 'Melatih kekuatan tangan memegang pensil dan pengenalan huruf.'
+        'title': 'Writing Ones Own Name or Drawing Shapes',
+        'category': 'Fine Motor Skillsd & Pra-Akademik',
+        'desc': 'Train hand strength to hold a pencil and recognize letters.'
       },
       {
-        'title': 'Permainan Kelompok yang Mengikuti Aturan',
-        'category': 'Sosial & Emosional',
-        'desc': 'Belajar bergiliran, berbagi, dan memahami aturan permainan sederhana.'
+        'title': 'Rule-based group games',
+        'category': 'Social & Emotional',
+        'desc': 'Learning to take turns, share, and understand simple game rules.'
       },
       {
-        'title': 'Melempar dan Menangkap Bola Besar',
-        'category': 'Motorik Kasar',
-        'desc': 'Meningkatkan refleks, ketepatan, dan koordinasi motorik keseluruhan.'
+        'title': 'Throwing and Catching a Large Ball',
+        'category': 'Gross Motor Skills',
+        'desc': 'Improves reflexes, accuracy, and overall motor coordination.'
       },
     ],
   };
@@ -155,7 +155,7 @@ class _StimulationTabScreenState extends ConsumerState<StimulationTabScreen> {
                 return Container(
                   margin: const EdgeInsets.only(right: 8),
                   child: ChoiceChip(
-                    label: Text('$age Thn'),
+                    label: Text('$age Year'),
                     selected: isSelected,
                     selectedColor: Colors.lightBlue.shade300,
                     backgroundColor: Colors.grey.shade200,
@@ -187,7 +187,7 @@ class _StimulationTabScreenState extends ConsumerState<StimulationTabScreen> {
             const Center(
               child: Padding(
                 padding: EdgeInsets.all(20.0),
-                child: Text('Belum ada rekomendasi aktivitas untuk usia ini.', style: TextStyle(color: Colors.grey, fontSize: 11)),
+                child: Text('There are no activity recommendations for this age group yet.', style: TextStyle(color: Colors.grey, fontSize: 11)),
               ),
             )
           else

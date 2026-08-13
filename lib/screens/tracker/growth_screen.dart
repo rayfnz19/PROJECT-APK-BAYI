@@ -49,7 +49,7 @@ class _GrowthScreenState extends State<GrowthScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Growth entry saved successfully! 🐝')),
       );
-      Navigator.pop(context);
+      Navigator.pop(context, true);
     } catch (e) {
       if (!mounted) return;
       debugPrint('DETAIL ERROR SUPABASE: $e');

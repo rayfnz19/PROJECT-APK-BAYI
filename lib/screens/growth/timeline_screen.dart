@@ -55,14 +55,14 @@ class _TimelineScreenState extends ConsumerState<TimelineScreen> {
         }
       });
     }
-  }
+}
 
-  String _getDateHeaderLabel() {
-    if (_selectedFilter == 'Custom range' && _fromDate != null && _toDate != null) {
-      return '${_fromDate!.day}/${_fromDate!.month}/${_fromDate!.year} - ${_toDate!.day}/${_toDate!.month}/${_toDate!.year}';
-    }
-    return _selectedFilter;
+String _getDateHeaderLabel() {
+  if (_selectedFilter == 'Custom range' && _fromDate != null && _toDate != null) {
+    return '${_fromDate!.day.toString().padLeft(2, '0')}/${_fromDate!.month.toString().padLeft(2, '0')}/${_fromDate!.year} - ${_toDate!.day.toString().padLeft(2, '0')}/${_toDate!.month.toString().padLeft(2, '0')}/${_toDate!.year}';
   }
+  return _selectedFilter;
+}
 
   // Fungsi untuk mengelompokkan event berdasarkan tanggal
   Map<String, List<TimelineEvent>> _groupEventsByDate(List<TimelineEvent> events) {
@@ -160,15 +160,15 @@ class _TimelineScreenState extends ConsumerState<TimelineScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      children: [
-                        const Icon(Icons.calendar_today, size: 16, color: tealColor),
-                        const SizedBox(width: 8),
-                        Text(
-                          dateText,
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.black87),
-                        ),
-                      ],
+                    const Icon(Icons.calendar_today, size: 16, color: tealColor),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        dateText,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.black87),
+                      ),
                     ),
                     const Icon(Icons.arrow_drop_down, color: Colors.grey),
                   ],
@@ -251,22 +251,25 @@ class _TimelineScreenState extends ConsumerState<TimelineScreen> {
             // 3. Baris Filter Kategori (Chips)
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  _buildFilterChip(label: 'All', icon: Icons.phone_iphone, isSelected: _selectedCategory == 'All'),
-                  const SizedBox(width: 8),
-                  _buildFilterChip(label: 'Feeding', icon: Icons.local_drink_outlined, isSelected: _selectedCategory == 'Feeding'),
-                  const SizedBox(width: 8),
-                  _buildFilterChip(label: 'Breastfeeding', icon: Icons.face, isSelected: _selectedCategory == 'Breastfeeding'),
-                  const SizedBox(width: 8),
-                  _buildFilterChip(label: 'Sleep', icon: Icons.bedtime_outlined, isSelected: _selectedCategory == 'Sleep'),
-                  const SizedBox(width: 8),
-                  _buildFilterChip(label: 'Diaper', icon: Icons.child_care, isSelected: _selectedCategory == 'Diaper'),
-                  const SizedBox(width: 8),
-                  _buildFilterChip(label: 'Medication', icon: Icons.medical_services_outlined, isSelected: _selectedCategory == 'Medication'),
-                  const SizedBox(width: 8),
-                  _buildFilterChip(label: 'Growth', icon: Icons.show_chart, isSelected: _selectedCategory == 'Growth'),
-                ],
+              child: Padding(
+                padding: const EdgeInsets.only(right: 16),
+                child: Row(
+                  children: [
+                    _buildFilterChip(label: 'All', icon: Icons.phone_iphone, isSelected: _selectedCategory == 'All'),
+                    const SizedBox(width: 8),
+                    _buildFilterChip(label: 'Feeding', icon: Icons.local_drink_outlined, isSelected: _selectedCategory == 'Feeding'),
+                    const SizedBox(width: 8),
+                    _buildFilterChip(label: 'Breastfeeding', icon: Icons.face, isSelected: _selectedCategory == 'Breastfeeding'),
+                    const SizedBox(width: 8),
+                    _buildFilterChip(label: 'Sleep', icon: Icons.bedtime_outlined, isSelected: _selectedCategory == 'Sleep'),
+                    const SizedBox(width: 8),
+                    _buildFilterChip(label: 'Diaper', icon: Icons.child_care, isSelected: _selectedCategory == 'Diaper'),
+                    const SizedBox(width: 8),
+                    _buildFilterChip(label: 'Medication', icon: Icons.medical_services_outlined, isSelected: _selectedCategory == 'Medication'),
+                    const SizedBox(width: 8),
+                    _buildFilterChip(label: 'Growth', icon: Icons.show_chart, isSelected: _selectedCategory == 'Growth'),
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: 18),
@@ -286,16 +289,24 @@ class _TimelineScreenState extends ConsumerState<TimelineScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Row(
-                          children: [
-                            const CircleAvatar(radius: 3, backgroundColor: tealColor),
-                            const SizedBox(width: 6),
-                            Text(
-                              dateText,
-                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.black87),
-                            ),
-                          ],
+                        Flexible(
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const CircleAvatar(radius: 3, backgroundColor: tealColor),
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: Text(
+                                  dateText,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.black87),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
+                        const SizedBox(width: 8),
                         Text(
                           '${filteredEvents.length} events',
                           style: const TextStyle(fontSize: 11, color: Colors.grey, fontWeight: FontWeight.w500),

@@ -112,11 +112,16 @@ class TrackerScreen extends ConsumerWidget {
             icon: Icons.height,
             color: Colors.green,
             onTap: () async {
-              await Navigator.push(
+              final result = await Navigator.push(
                 context,
                 MaterialPageRoute(builder: (_) => GrowthScreen(childId: childId)),
               );
-              refreshTimeline();
+              if (result == true) {
+                refreshTimeline();
+                if (context.mounted) {
+                  Navigator.pop(context, 'go_grow');
+                }
+              }
             },
           ),
         ],

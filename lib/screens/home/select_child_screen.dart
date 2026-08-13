@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import '../tracker/tracker_screen.dart'; 
+import '../tracker/tracker_screen.dart';
+import '../../providers/growth_provider.dart';
+import '../../providers/navigation_providers.dart';
 import 'add_child_screen.dart';
 
-class SelectChildScreen extends StatefulWidget {
+class SelectChildScreen extends ConsumerStatefulWidget {
   const SelectChildScreen({super.key});
 
   @override
-  State<SelectChildScreen> createState() => _SelectChildScreenState();
+  ConsumerState<SelectChildScreen> createState() => _SelectChildScreenState();
 }
 
-class _SelectChildScreenState extends State<SelectChildScreen> {
+class _SelectChildScreenState extends ConsumerState<SelectChildScreen> {
   final supabase = Supabase.instance.client;
   late Future<List<Map<String, dynamic>>> _childrenFuture;
 
@@ -181,13 +184,19 @@ class _SelectChildScreenState extends State<SelectChildScreen> {
                     ),
                   ),
                   trailing: const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.purple),
-                  onTap: () {
-                    Navigator.push(
+                  onTap: () async {
+                    final result = await Navigator.push(
                       context,
                       MaterialPageRoute(
                         builder: (context) => TrackerScreen(childId: childId),
                       ),
                     );
+                    if (result == 'go_grow') {
+                      ref.read(activeChildIdProvider.notifier).state = childId.toString();
+                      ref.read(mainShellTabIndexProvider.notifier).state = 3;
+                      ref.read(growthSubTabIndexProvider.notifier).state = 1;
+                      ref.invalidate(growthListProvider(childId));
+                    }
                   },
                 ),
               );

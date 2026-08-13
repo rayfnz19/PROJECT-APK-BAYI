@@ -6,6 +6,7 @@ import 'timeline_screen.dart';
 import 'growth_tab_screen.dart';
 import 'milestone_tab_screen.dart';
 import 'stimulation_tab_screen.dart';
+import '../../providers/navigation_providers.dart';
 
 // Provider untuk mengambil data anak berdasarkan ID
 final childDetailProvider = FutureProvider.family<Map<String, dynamic>?, String>((ref, childId) async {
@@ -50,7 +51,12 @@ class _GrowthDevelopmentScreenState extends ConsumerState<GrowthDevelopmentScree
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 4, vsync: this);
+    final initialIndex = ref.read(growthSubTabIndexProvider);
+    _tabController = TabController(
+      length: 4,
+      vsync: this,
+      initialIndex: initialIndex >= 0 && initialIndex < 4 ? initialIndex : 0,
+    );
     _tabController.addListener(() {
       if (!_tabController.indexIsChanging) {
         setState(() {
@@ -80,6 +86,11 @@ class _GrowthDevelopmentScreenState extends ConsumerState<GrowthDevelopmentScree
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<int>(growthSubTabIndexProvider, (previous, next) {
+      if (next != _tabController.index && next >= 0 && next < 4) {
+        _tabController.animateTo(next);
+      }
+    });
     final currentColor = _tabColors[_currentIndex];
     final childAsync = ref.watch(childDetailProvider(widget.childId));
 
