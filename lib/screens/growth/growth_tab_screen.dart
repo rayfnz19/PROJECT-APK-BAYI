@@ -19,8 +19,86 @@ class _GrowthTabScreenState extends ConsumerState<GrowthTabScreen> {
   DateTime? _selectedDate;
   static const MaterialColor _primaryColor = Colors.teal;
 
+  static const List<String> _periodOptions = ['Today', 'Yesterday', '7 Days Ago', 'Custom'];
+  String _periodFilter = 'Today';
+  DateTime? _customStart;
+  DateTime? _customEnd;
+
   bool _sameDay(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
+
+  DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
+
+  DateTime _today() {
+    final now = DateTime.now();
+    return DateTime(now.year, now.month, now.day);
+  }
+
+  List<GrowthModel> _filterByPeriod(List<GrowthModel> measurements) {
+    final today = _today();
+    switch (_periodFilter) {
+      case 'Today':
+        return measurements.where((m) => _sameDay(m.recordedAt, today)).toList();
+      case 'Yesterday':
+        return measurements
+            .where((m) => _sameDay(m.recordedAt, today.subtract(const Duration(days: 1))))
+            .toList();
+      case '7 Days Ago':
+        final start = today.subtract(const Duration(days: 6));
+        return measurements.where((m) {
+          final d = _dateOnly(m.recordedAt);
+          return !d.isBefore(start) && !d.isAfter(today);
+        }).toList();
+      case 'Custom':
+        if (_customStart == null || _customEnd == null) return measurements;
+        final start = _dateOnly(_customStart!);
+        final end = _dateOnly(_customEnd!);
+        return measurements.where((m) {
+          final d = _dateOnly(m.recordedAt);
+          return !d.isBefore(start) && !d.isAfter(end);
+        }).toList();
+      default:
+        return measurements;
+    }
+  }
+
+  void _onPeriodSelected(String period) {
+    setState(() {
+      _periodFilter = period;
+      _selectedDate = null;
+      if (period == 'Custom') {
+        final today = _today();
+        _customStart ??= today.subtract(const Duration(days: 6));
+        _customEnd ??= today;
+      }
+    });
+  }
+
+  Future<void> _pickCustomDate({required bool isStart}) async {
+    final now = DateTime.now();
+    final current = isStart ? _customStart : _customEnd;
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: current ?? now,
+      firstDate: DateTime(2020),
+      lastDate: now,
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _selectedDate = null;
+      if (isStart) {
+        _customStart = _dateOnly(picked);
+        if (_customEnd != null && _customStart!.isAfter(_customEnd!)) {
+          _customEnd = _customStart;
+        }
+      } else {
+        _customEnd = _dateOnly(picked);
+        if (_customStart != null && _customEnd!.isBefore(_customStart!)) {
+          _customStart = _customEnd;
+        }
+      }
+    });
+  }
 
   List<DateTime> _uniqueDates(List<GrowthModel> measurements) {
     final seen = <DateTime>{};
@@ -55,17 +133,14 @@ class _GrowthTabScreenState extends ConsumerState<GrowthTabScreen> {
     return Scaffold(
       backgroundColor: Colors.grey.shade50,
       body: growthAsync.when(
-        data: (measurements) {
-          if (measurements.isEmpty) {
-            return _buildEmptyState(context);
-          }
+        data: (allMeasurements) {
+          final measurements = _filterByPeriod(allMeasurements);
+          final selected = measurements.isNotEmpty ? _resolveSelected(measurements) : null;
+          final previous = selected != null ? _resolvePrevious(measurements, selected) : null;
 
-          final selected = _resolveSelected(measurements);
-          final previous = _resolvePrevious(measurements, selected);
-
-          double diffWeight = previous != null ? selected.weight - previous.weight : 0.0;
-          double diffHeight = previous != null ? selected.height - previous.height : 0.0;
-          double diffHead = previous != null ? selected.headCircumference - previous.headCircumference : 0.0;
+          double diffWeight = previous != null ? selected!.weight - previous.weight : 0.0;
+          double diffHeight = previous != null ? selected!.height - previous.height : 0.0;
+          double diffHead = previous != null ? selected!.headCircumference - previous.headCircumference : 0.0;
 
           return RefreshIndicator(
             color: _primaryColor,
@@ -76,17 +151,27 @@ class _GrowthTabScreenState extends ConsumerState<GrowthTabScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildDateStrip(measurements),
+                  _buildPeriodFilter(),
+                  if (_periodFilter == 'Custom') ...[
+                    const SizedBox(height: 12),
+                    _buildCustomRange(),
+                  ],
                   const SizedBox(height: 20),
-                  _buildSelectedMeasurementSection(selected, diffWeight, diffHeight, diffHead),
-                  const SizedBox(height: 24),
-                  _buildDevelopmentSummary(selected, previous, diffWeight, diffHeight, diffHead),
-                  const SizedBox(height: 24),
-                  _buildTrendSection(measurements),
-                  const SizedBox(height: 32),
-                  const Text('History Log', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.black87)),
-                  const SizedBox(height: 16),
-                  _buildHistoryList(measurements),
+                  if (selected == null)
+                    _buildEmptyPeriodState(allMeasurements.isEmpty)
+                  else ...[
+                    _buildDateStrip(measurements),
+                    const SizedBox(height: 20),
+                    _buildSelectedMeasurementSection(selected, diffWeight, diffHeight, diffHead),
+                    const SizedBox(height: 24),
+                    _buildDevelopmentSummary(selected, previous, diffWeight, diffHeight, diffHead),
+                    const SizedBox(height: 24),
+                    _buildTrendSection(measurements),
+                    const SizedBox(height: 32),
+                    const Text('History Log', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.black87)),
+                    const SizedBox(height: 16),
+                    _buildHistoryList(measurements),
+                  ],
                 ],
               ),
             ),
@@ -94,6 +179,102 @@ class _GrowthTabScreenState extends ConsumerState<GrowthTabScreen> {
         },
         loading: () => const Center(child: CircularProgressIndicator(color: _primaryColor)),
         error: (err, _) => Center(child: Padding(padding: const EdgeInsets.all(16.0), child: Text('Unable to load growth data: $err', textAlign: TextAlign.center))),
+      ),
+    );
+  }
+
+  Widget _buildPeriodFilter() {
+    return SizedBox(
+      height: 40,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: _periodOptions.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        itemBuilder: (context, index) {
+          final option = _periodOptions[index];
+          final active = _periodFilter == option;
+          return GestureDetector(
+            onTap: () => _onPeriodSelected(option),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: active ? _primaryColor : Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: active ? _primaryColor : Colors.grey.shade200),
+              ),
+              child: Text(
+                option,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: active ? Colors.white : Colors.grey.shade600,
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildCustomRange() {
+    return Row(
+      children: [
+        Expanded(child: _buildDatePickerField('From', _customStart)),
+        const SizedBox(width: 8),
+        Expanded(child: _buildDatePickerField('To', _customEnd)),
+      ],
+    );
+  }
+
+  Widget _buildDatePickerField(String label, DateTime? value) {
+    return InkWell(
+      onTap: () => _pickCustomDate(isStart: label == 'From'),
+      child: InputDecorator(
+        decoration: InputDecoration(
+          filled: true,
+          fillColor: Colors.white,
+          isDense: true,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+          suffixIcon: const Icon(Icons.calendar_today, size: 16, color: Colors.grey),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide.none,
+          ),
+        ),
+        child: Text(
+          value == null ? 'Select $label' : DateFormat('d MMM yyyy').format(value),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontSize: 13, color: Colors.black87, fontWeight: FontWeight.w500),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmptyPeriodState(bool hasAnyData) {
+    if (!hasAnyData) return _buildEmptyState(context);
+
+    final String message = switch (_periodFilter) {
+      'Today' => 'No growth data recorded today.',
+      'Yesterday' => 'No growth data recorded yesterday.',
+      '7 Days Ago' => 'No growth data in the last 7 days.',
+      _ => 'No growth data in the selected date range.',
+    };
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 48),
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(color: _primaryColor.withValues(alpha: 0.05), shape: BoxShape.circle),
+            child: const Icon(Icons.date_range_rounded, size: 48, color: _primaryColor),
+          ),
+          const SizedBox(height: 24),
+          Text(message, textAlign: TextAlign.center, style: const TextStyle(color: Colors.grey, fontSize: 14)),
+        ],
       ),
     );
   }
@@ -291,7 +472,10 @@ class _GrowthTabScreenState extends ConsumerState<GrowthTabScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text('$_selectedMetric Trend', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.black87)),
-              const Text('All entries', style: TextStyle(color: Colors.grey, fontSize: 12)),
+              Text(
+                _periodFilter == 'Custom' ? 'Custom range' : _periodFilter,
+                style: const TextStyle(color: Colors.grey, fontSize: 12),
+              ),
             ],
           ),
           const SizedBox(height: 16),
