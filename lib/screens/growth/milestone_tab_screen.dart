@@ -14,53 +14,63 @@ class MilestoneTabScreen extends ConsumerStatefulWidget {
 class _MilestoneTabScreenState extends ConsumerState<MilestoneTabScreen> {
   final SupabaseClient _supabase = Supabase.instance.client;
   bool _isLoading = true;
+  
+  int _selectedCategoryIndex = 0;
+  bool _hasInitializedAge = false;
 
-  // Struktur data milestone awal
+  // Controller untuk mengontrol posisi scroll horizontal tombol filter
+  final ScrollController _scrollController = ScrollController();
+
   final List<Map<String, dynamic>> _milestoneCategories = [
     {
       'category': '0 - 6 Months (Infancy)',
+      'shortName': '0-6 Mos',
       'items': [
-        {'title': 'Lifts head when on tummy', 'status': MilestoneStatus.comingUp},
-        {'title': 'Holds head steady', 'status': MilestoneStatus.comingUp},
-        {'title': 'Rolling over (tummy to back)', 'status': MilestoneStatus.comingUp},
-        {'title': 'Rolling over (back to tummy)', 'status': MilestoneStatus.comingUp},
-        {'title': 'Sitting with support', 'status': MilestoneStatus.comingUp},
+        {'title': 'Lifts head when on tummy', 'isAchieved': false},
+        {'title': 'Holds head steady', 'isAchieved': false},
+        {'title': 'Rolling over (tummy to back)', 'isAchieved': false},
+        {'title': 'Rolling over (back to tummy)', 'isAchieved': false},
+        {'title': 'Sitting with support', 'isAchieved': false},
       ],
     },
     {
       'category': '6 - 12 Months (Sitting & Crawling)',
+      'shortName': '6-12 Mos',
       'items': [
-        {'title': 'Sitting without support', 'status': MilestoneStatus.comingUp},
-        {'title': 'Pulling to stand', 'status': MilestoneStatus.comingUp},
-        {'title': 'Crawling on hands and knees', 'status': MilestoneStatus.comingUp},
-        {'title': 'Cruising along furniture', 'status': MilestoneStatus.comingUp},
+        {'title': 'Sitting without support', 'isAchieved': false},
+        {'title': 'Pulling to stand', 'isAchieved': false},
+        {'title': 'Crawling on hands and knees', 'isAchieved': false},
+        {'title': 'Cruising along furniture', 'isAchieved': false},
       ],
     },
     {
       'category': '1 - 2 Years (Toddler)',
+      'shortName': '1-2 Years',
       'items': [
-        {'title': 'Walking independently', 'status': MilestoneStatus.comingUp},
-        {'title': 'Drinking from a cup', 'status': MilestoneStatus.comingUp},
-        {'title': 'Saying first simple words', 'status': MilestoneStatus.comingUp},
-        {'title': 'Scribbling with a crayon', 'status': MilestoneStatus.comingUp},
+        {'title': 'Walking independently', 'isAchieved': false},
+        {'title': 'Drinking from a cup', 'isAchieved': false},
+        {'title': 'Saying first simple words', 'isAchieved': false},
+        {'title': 'Scribbling with a crayon', 'isAchieved': false},
       ],
     },
     {
       'category': '2 - 3 Years (Early Childhood)',
+      'shortName': '2-3 Years',
       'items': [
-        {'title': 'Running and jumping in place', 'status': MilestoneStatus.comingUp},
-        {'title': 'Climbing stairs alternating feet', 'status': MilestoneStatus.comingUp},
-        {'title': 'Speaking in short sentences', 'status': MilestoneStatus.comingUp},
-        {'title': 'Using toilet during day', 'status': MilestoneStatus.comingUp},
+        {'title': 'Running and jumping in place', 'isAchieved': false},
+        {'title': 'Climbing stairs alternating feet', 'isAchieved': false},
+        {'title': 'Speaking in short sentences', 'isAchieved': false},
+        {'title': 'Using toilet during day', 'isAchieved': false},
       ],
     },
     {
       'category': '3 - 5 Years (Preschool)',
+      'shortName': '3-5 Years',
       'items': [
-        {'title': 'Riding a tricycle', 'status': MilestoneStatus.comingUp},
-        {'title': 'Drawing a circle or cross shape', 'status': MilestoneStatus.comingUp},
-        {'title': 'Telling stories and conversing well', 'status': MilestoneStatus.comingUp},
-        {'title': 'Dressing and undressing independently', 'status': MilestoneStatus.comingUp},
+        {'title': 'Riding a tricycle', 'isAchieved': false},
+        {'title': 'Drawing a circle or cross shape', 'isAchieved': false},
+        {'title': 'Telling stories and conversing well', 'isAchieved': false},
+        {'title': 'Dressing and undressing independently', 'isAchieved': false},
       ],
     },
   ];
@@ -68,10 +78,58 @@ class _MilestoneTabScreenState extends ConsumerState<MilestoneTabScreen> {
   @override
   void initState() {
     super.initState();
+    _hasInitializedAge = false;
     _fetchMilestonesFromSupabase();
   }
 
-  // Ambil data status dari Supabase berdasarkan childId
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  // Fungsi untuk otomatis scroll ke kategori yang aktif agar berada di posisi ideal
+  void _scrollToSelectedCategory(int index, double itemWidth) {
+    if (!_scrollController.hasClients) return;
+    
+    // Geser agar item yang dipilih mendekati posisi tengah/terlihat jelas
+    double targetOffset = (index - 1) * (itemWidth + 8);
+    if (targetOffset < 0) targetOffset = 0;
+    
+    _scrollController.animateTo(
+      targetOffset,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeInOut,
+    );
+  }
+
+  void _calculateCategoryByAge(int ageInMonths, double itemWidth) {
+    if (_hasInitializedAge) return; 
+
+    int targetIndex = 0;
+    if (ageInMonths <= 6) {
+      targetIndex = 0;
+    } else if (ageInMonths <= 12) {
+      targetIndex = 1;
+    } else if (ageInMonths <= 24) {
+      targetIndex = 2;
+    } else if (ageInMonths <= 36) {
+      targetIndex = 3;
+    } else {
+      targetIndex = 4;
+    }
+
+    setState(() {
+      _selectedCategoryIndex = targetIndex;
+      _hasInitializedAge = true;
+    });
+
+    // Panggil scroll otomatis setelah frame selesai dirender
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _scrollToSelectedCategory(targetIndex, itemWidth);
+    });
+  }
+
   Future<void> _fetchMilestonesFromSupabase() async {
     try {
       final response = await _supabase
@@ -83,14 +141,19 @@ class _MilestoneTabScreenState extends ConsumerState<MilestoneTabScreen> {
         setState(() {
           for (var dbRow in response) {
             String title = dbRow['milestone_title'];
-            String statusStr = dbRow['status'];
-            MilestoneStatus status = _stringToStatus(statusStr);
+            dynamic rawStatus = dbRow['status'];
+            bool achieved = false;
+            
+            if (rawStatus is bool) {
+              achieved = rawStatus;
+            } else if (rawStatus is String) {
+              achieved = rawStatus == 'achieved' || rawStatus == 'true';
+            }
 
-            // Cocokkan dengan data lokal lalu perbarui
             for (var category in _milestoneCategories) {
               for (var item in category['items']) {
                 if (item['title'] == title) {
-                  item['status'] = status;
+                  item['isAchieved'] = achieved;
                 }
               }
             }
@@ -106,52 +169,43 @@ class _MilestoneTabScreenState extends ConsumerState<MilestoneTabScreen> {
     }
   }
 
-  // Simpan/Perbarui status ke Supabase ketika diklik user
   Future<void> _updateMilestoneStatus(int categoryIndex, int itemIndex) async {
-    final current = _milestoneCategories[categoryIndex]['items'][itemIndex]['status'] as MilestoneStatus;
-    MilestoneStatus nextStatus;
+    final currentStatus = _milestoneCategories[categoryIndex]['items'][itemIndex]['isAchieved'] as bool;
+    final nextStatus = !currentStatus;
 
-    if (current == MilestoneStatus.comingUp) {
-      nextStatus = MilestoneStatus.workingOnIt;
-    } else if (current == MilestoneStatus.workingOnIt) {
-      nextStatus = MilestoneStatus.achieved;
-    } else {
-      nextStatus = MilestoneStatus.comingUp;
-    }
-
-    // Update state lokal secara instan (optimistic update)
     setState(() {
-      _milestoneCategories[categoryIndex]['items'][itemIndex]['status'] = nextStatus;
+      _milestoneCategories[categoryIndex]['items'][itemIndex]['isAchieved'] = nextStatus;
     });
 
     String title = _milestoneCategories[categoryIndex]['items'][itemIndex]['title'];
 
     try {
-      // Simpan ke Supabase menggunakan upsert (berdasarkan kombinasi child_id & milestone_title)
       await _supabase.from('child_milestones').upsert({
         'child_id': widget.childId,
         'milestone_title': title,
-        'status': nextStatus.name, // Menyimpan string 'achieved', 'workingOnIt', 'comingUp'
+        'status': nextStatus ? 'achieved' : 'comingUp',
       }, onConflict: 'child_id,milestone_title');
     } catch (e) {
       debugPrint('Error saving milestone: $e');
     }
   }
 
-  MilestoneStatus _stringToStatus(String val) {
-    switch (val) {
-      case 'achieved':
-        return MilestoneStatus.achieved;
-      case 'workingOnIt':
-        return MilestoneStatus.workingOnIt;
-      default:
-        return MilestoneStatus.comingUp;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final childAsync = ref.watch(childDetailProvider(widget.childId));
+    
+    final screenWidth = MediaQuery.of(context).size.width;
+    final availableWidth = screenWidth - 24; 
+    final itemWidth = availableWidth / 3.2; // Memastikan pas 3 item terlihat di layar
+
+    childAsync.whenData((data) {
+      if (data != null && data['birth_date'] != null && !_hasInitializedAge) {
+        DateTime birthDate = DateTime.parse(data['birth_date']);
+        int ageInMonths = DateTime.now().difference(birthDate).inDays ~/ 30;
+        _calculateCategoryByAge(ageInMonths, itemWidth);
+      }
+    });
+
     final childName = childAsync.when(
       data: (data) => data?['name'] ?? 'Mia',
       loading: () => 'Mia',
@@ -167,13 +221,12 @@ class _MilestoneTabScreenState extends ConsumerState<MilestoneTabScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Banner Status Milestone On Track
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                  colors: [Color.fromARGB(255, 255, 184, 31), Color.fromARGB(255, 241, 147, 14)],
+                colors: [Color.fromARGB(255, 255, 184, 31), Color.fromARGB(255, 241, 147, 14)],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -203,162 +256,131 @@ class _MilestoneTabScreenState extends ConsumerState<MilestoneTabScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
 
-          // Keterangan Status Legend
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: const [
-              _StatusLegend(icon: Icons.check_box, color: Colors.orange, label: 'Achieved'),
-              _StatusLegend(icon: Icons.track_changes, color: Colors.orange, label: 'Working on it'),
-              _StatusLegend(icon: Icons.hourglass_empty, color: Colors.grey, label: 'Coming up'),
-            ],
+          // Tombol Filter Kategori dengan ScrollController otomatis
+          SizedBox(
+            height: 38,
+            child: ListView(
+              controller: _scrollController,
+              scrollDirection: Axis.horizontal,
+              children: _milestoneCategories.asMap().entries.map((entry) {
+                int catIndex = entry.key;
+                var catData = entry.value;
+                bool isSelected = _selectedCategoryIndex == catIndex;
+
+                return Container(
+                  width: itemWidth,
+                  margin: const EdgeInsets.only(right: 8),
+                  child: Material(
+                    color: isSelected ? Colors.orange.shade400 : Colors.grey.shade200,
+                    borderRadius: BorderRadius.circular(18),
+                    child: InkWell(
+                      onTap: () {
+                        setState(() {
+                          _selectedCategoryIndex = catIndex;
+                          _hasInitializedAge = true;
+                        });
+                        _scrollToSelectedCategory(catIndex, itemWidth);
+                      },
+                      borderRadius: BorderRadius.circular(18),
+                      child: Center(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                          child: Text(
+                            catData['shortName'],
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                              color: isSelected ? Colors.white : Colors.black87,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
           ),
           const SizedBox(height: 12),
 
-          // Render Kategori Milestone Berdasarkan Usia
-          ..._milestoneCategories.asMap().entries.map((catEntry) {
-            int catIndex = catEntry.key;
-            var catData = catEntry.value;
-            List items = catData['items'];
+          // Menampilkan Kategori Milestone yang sedang aktif/dipilih
+          Builder(
+            builder: (BuildContext context) {
+              var catData = _milestoneCategories[_selectedCategoryIndex];
+              List items = catData['items'];
+              int achievedInCat = items.where((m) => m['isAchieved'] == true).length;
+              int totalInCat = items.length;
 
-            int achievedInCat = items.where((m) => m['status'] == MilestoneStatus.achieved).length;
-            int totalInCat = items.length;
-
-            return Container(
-              margin: const EdgeInsets.only(bottom: 10),
-              decoration: BoxDecoration(
-                color: Colors.orange.shade50.withOpacity(0.4),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: Colors.orange.shade200, width: 1),
-              ),
-              child: ExpansionTile(
-                initiallyExpanded: catIndex == 0,
-                title: Text(
-                  '${catData['category']} ($achievedInCat/$totalInCat)',
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF2D3142)),
+              return Container(
+                margin: const EdgeInsets.only(bottom: 10),
+                decoration: BoxDecoration(
+                  color: Colors.orange.shade50.withValues(alpha: 0.4),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: Colors.orange.shade200, width: 1),
                 ),
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
-                    child: Column(
-                      children: items.asMap().entries.map((itemEntry) {
-                        int itemIndex = itemEntry.key;
-                        var item = itemEntry.value;
-                        return InkWell(
-                          onTap: () => _updateMilestoneStatus(catIndex, itemIndex),
-                          child: _MilestoneItem(
-                            title: item['title'],
-                            status: item['status'],
-                          ),
-                        );
-                      }).toList(),
-                    ),
+                child: ExpansionTile(
+                  key: Key('category_tile_$_selectedCategoryIndex'),
+                  initiallyExpanded: true,
+                  title: Text(
+                    '${catData['category']} ($achievedInCat/$totalInCat)',
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF2D3142)),
                   ),
-                ],
-              ),
-            );
-          }),
-        ],
-      ),
-    );
-  }
-}
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+                      child: Column(
+                        children: items.asMap().entries.map((itemEntry) {
+                          int itemIndex = itemEntry.key;
+                          var item = itemEntry.value;
+                          bool isAchieved = item['isAchieved'];
 
-enum MilestoneStatus { achieved, workingOnIt, comingUp }
-
-class _StatusLegend extends StatelessWidget {
-  final IconData icon;
-  final Color color;
-  final String label;
-
-  const _StatusLegend({required this.icon, required this.color, required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Icon(icon, size: 14, color: color),
-        const SizedBox(width: 4),
-        Text(label, style: const TextStyle(fontSize: 9, color: Colors.grey, fontWeight: FontWeight.w600)),
-      ],
-    );
-  }
-}
-
-class _MilestoneItem extends StatelessWidget {
-  final String title;
-  final MilestoneStatus status;
-
-  const _MilestoneItem({required this.title, required this.status});
-
-  @override
-  Widget build(BuildContext context) {
-    Color borderColor;
-    Color bgColor;
-    Widget statusBadge;
-
-    switch (status) {
-      case MilestoneStatus.achieved:
-        borderColor = Colors.orange.shade300;
-        bgColor = Colors.orange.shade50;
-        statusBadge = Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-          decoration: BoxDecoration(color: Colors.orange.shade200, borderRadius: BorderRadius.circular(10)),
-          child: const Text('Achieved', style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Colors.white)),
-        );
-        break;
-      case MilestoneStatus.workingOnIt:
-        borderColor = Colors.orange.shade300;
-        bgColor = Colors.orange.shade50;
-        statusBadge = Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-          decoration: BoxDecoration(color: Colors.orange.shade300, borderRadius: BorderRadius.circular(10)),
-          child: const Text('Working on it', style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Colors.white)),
-        );
-        break;
-      case MilestoneStatus.comingUp:
-        borderColor = Colors.grey.shade300;
-        bgColor = Colors.white;
-        statusBadge = Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-          decoration: BoxDecoration(color: Colors.grey.shade200, borderRadius: BorderRadius.circular(10)),
-          child: const Text('Coming up', style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Colors.grey)),
-        );
-        break;
-    }
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 6),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      decoration: BoxDecoration(
-        color: bgColor,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: borderColor, width: 1),
-      ),
-      child: Row(
-        children: [
-          Icon(
-            status == MilestoneStatus.achieved
-                ? Icons.check_box
-                : status == MilestoneStatus.workingOnIt
-                    ? Icons.track_changes
-                    : Icons.hourglass_empty,
-            size: 16,
-            color: status == MilestoneStatus.achieved
-                ? Colors.orange
-                : status == MilestoneStatus.workingOnIt
-                    ? Colors.orange
-                    : Colors.grey,
+                          return InkWell(
+                            onTap: () => _updateMilestoneStatus(_selectedCategoryIndex, itemIndex),
+                            child: Container(
+                              margin: const EdgeInsets.only(bottom: 6),
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                              decoration: BoxDecoration(
+                                color: isAchieved ? Colors.orange.shade50 : Colors.white,
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(
+                                  color: isAchieved ? Colors.orange.shade300 : Colors.grey.shade300, 
+                                  width: 1,
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    isAchieved ? Icons.check_box : Icons.check_box_outline_blank,
+                                    size: 18,
+                                    color: isAchieved ? Colors.orange : Colors.grey,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      item['title'],
+                                      style: TextStyle(
+                                        fontSize: 11, 
+                                        fontWeight: FontWeight.w600, 
+                                        color: isAchieved ? Colors.orange.shade900 : const Color(0xFF2D3142),
+                                        decoration: isAchieved ? TextDecoration.lineThrough : null,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
           ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              title,
-              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF2D3142)),
-            ),
-          ),
-          statusBadge,
         ],
       ),
     );

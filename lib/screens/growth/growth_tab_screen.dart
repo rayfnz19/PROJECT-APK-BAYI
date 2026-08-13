@@ -190,7 +190,7 @@ class _GrowthTabScreenState extends ConsumerState<GrowthTabScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 15, offset: const Offset(0, 5))],
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.03), blurRadius: 15, offset: const Offset(0, 5))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -225,7 +225,7 @@ class _GrowthTabScreenState extends ConsumerState<GrowthTabScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 15, offset: const Offset(0, 5))],
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.03), blurRadius: 15, offset: const Offset(0, 5))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -282,7 +282,7 @@ class _GrowthTabScreenState extends ConsumerState<GrowthTabScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 15, offset: const Offset(0, 5))],
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.03), blurRadius: 15, offset: const Offset(0, 5))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -414,7 +414,7 @@ class _GrowthTabScreenState extends ConsumerState<GrowthTabScreen> {
           ),
           belowBarData: BarAreaData(
             show: true,
-            color: _primaryColor.withOpacity(0.15),
+            color: _primaryColor.withValues(alpha: 0.15),
           ),
         ),
       ],
@@ -485,13 +485,13 @@ class _GrowthTabScreenState extends ConsumerState<GrowthTabScreen> {
                   width: 55,
                   height: 55,
                   decoration: BoxDecoration(
-                    color: _primaryColor.withOpacity(0.1),
+                    color: _primaryColor.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(day, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20, color: _primaryColor)),
+                      Text(day, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 20, color: _primaryColor)),
                       Text(month, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 10, color: _primaryColor.shade700)),
                     ],
                   ),
@@ -531,7 +531,7 @@ class _GrowthTabScreenState extends ConsumerState<GrowthTabScreen> {
           children: [
             Container(
               padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(color: _primaryColor.withOpacity(0.05), shape: BoxShape.circle),
+              decoration: BoxDecoration(color: _primaryColor.withValues(alpha: 0.05), shape: BoxShape.circle),
               child: const Icon(Icons.show_chart_rounded, size: 64, color: _primaryColor),
             ),
             const SizedBox(height: 32),
